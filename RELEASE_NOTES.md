@@ -4,19 +4,16 @@
 
 ### Changed
 
-- Use `mariadb-dump` with verified TLS and a temporary credentials file for MySQL exports.
-- Load `.env` settings from the current working directory without changing `process.env`.
-- Split configuration loading, schema building, column normalization, and download cleanup into focused modules.
-- Keep database host names and usernames out of verbose configuration logs.
-- Require `mariadb-dump` and update MySQL setup guidance.
-- Update the package description and keywords to match its FAA NASR import and export features.
-- Update Eliware Test to 19.0.0 and refresh compatible dependencies for package version 19.0.0.
+- Use `mariadb-dump` for MySQL exports and store its password in a temporary credentials file.
+- Verify TLS connections for MySQL exports when `MYSQL_SSL_CA` is set.
+- Load `.env` from the current working directory without changing `process.env`.
+- Hide database host names and usernames from verbose configuration logs.
+- Require `mariadb-dump` for MySQL exports and document the updated requirement.
 
 ### Fixed
 
 - Preserve operation errors when cleanup or output writing also fails.
-- Validate database names before passing them to `mariadb-dump`.
-- Accept the documented MySQL database name characters in dump commands.
+- Validate database names before passing them to `mariadb-dump` and accept the supported name characters.
 
 ## 15.2.0 — 2026-11-24
 
@@ -63,6 +60,7 @@
 - Stage MySQL and SQLite archives beside their final paths, preserving any prior valid archive when creation fails.
 - Omit request URLs from verbose HTTP logs.
 - Refactor archive, configuration, file, MySQL, process, schema, and SQLite code into focused modules.
+
 - Move the CLI commands to `bin/`. Remove launchers from `examples/`.
 - Replace the prior tag-publishing workflow with the current validation workflow.
 - Replace the root specification with `docs/requirements.md` and `specs/` indexes.

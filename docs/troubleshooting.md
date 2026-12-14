@@ -22,6 +22,8 @@ Read the command output first. To see more, run the date-specific command with `
 
 **ZIP extraction or schema errors** — Check temporary disk capacity and retry the date. If the same ZIP fails again, save the error output and date for diagnosis.
 
+When an operation and its cleanup both fail, FC2S reports both errors. Read each error before you retry the operation.
+
 ## MySQL
 
 **Connection refused, timeout, or authentication error** — Check `MYSQL_HOSTNAME`, `MYSQL_PORT`, credentials, network access, and account permissions. The default port is `3306`.
