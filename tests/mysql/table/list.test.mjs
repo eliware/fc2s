@@ -19,6 +19,30 @@ test("listTables queries and closes the configured database connection", async (
   expect(calls).toEqual(["SHOW TABLES FROM `nasr`", "closed"]);
 });
 
+test("listTables preserves query errors when connection cleanup fails", async () => {
+  const connection = {
+    query: async () => {
+      throw new Error("table query failed");
+    },
+    end: async () => {
+      throw new Error("connection cleanup failed");
+    },
+  };
+  const mysql = { createConnection: () => connection };
+  let failure;
+  try {
+    await listTables({ host: "h", port: 1, user: "u", password: "p" }, "nasr", { mysql });
+  } catch (error) {
+    failure = error;
+  }
+  expect(failure).toBeInstanceOf(AggregateError);
+  expect(failure.errors.map((error) => error.message)).toEqual([
+    "table query failed",
+    "connection cleanup failed",
+  ]);
+  expect(failure.cause.message).toBe("table query failed");
+});
+
 test("listTables rejects unsafe database names before connecting", async () => {
   const mysql = {
     createConnection: () => {

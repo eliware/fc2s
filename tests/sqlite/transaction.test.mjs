@@ -53,3 +53,29 @@ test("transaction rolls back failed work and preserves its error", async () => {
     "close",
   ]);
 });
+
+test("transaction preserves work errors when database cleanup fails", async () => {
+  const workError = new Error("work failed");
+  const database = {
+    exec: (statement) => {
+      if (statement === "ROLLBACK;") throw new Error("rollback failed");
+    },
+    close: () => {
+      throw new Error("database cleanup failed");
+    },
+  };
+  let failure;
+  try {
+    await transaction(database, async () => {
+      throw workError;
+    });
+  } catch (error) {
+    failure = error;
+  }
+  expect(failure).toBeInstanceOf(AggregateError);
+  expect(failure.errors.map((error) => error.message)).toEqual([
+    "work failed",
+    "database cleanup failed",
+  ]);
+  expect(failure.cause).toBe(workError);
+});

@@ -4,6 +4,7 @@ import identifier from "./schema/identifier.mjs";
 import log from "./debug.mjs";
 import cleanupProcess from "./process/cleanup.mjs";
 import { defaultDependencies } from "./process/dependencies.mjs";
+import withCleanup from "./with-cleanup.mjs";
 
 export default async function processDate(date, overrides = {}, dependencies = {}) {
   const url = dataUrl(date);
@@ -50,14 +51,16 @@ export default async function processDate(date, overrides = {}, dependencies = {
       await importSqlite(path.join(dumpDir, `${dbName}.sqlite`), statements);
     } else {
       const conn = await db(c);
-      try {
-        await conn.query(
-          `DROP DATABASE IF EXISTS ${identifier(dbName)}; CREATE DATABASE ${identifier(dbName)} CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci; USE ${identifier(dbName)};`,
-        );
-        for (const statement of statements) await conn.query(statement.sql);
-      } finally {
-        await conn.end();
-      }
+      await withCleanup(
+        async () => {
+          await conn.query(
+            `DROP DATABASE IF EXISTS ${identifier(dbName)}; CREATE DATABASE ${identifier(dbName)} CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci; USE ${identifier(dbName)};`,
+          );
+          for (const statement of statements) await conn.query(statement.sql);
+        },
+        () => conn.end(),
+        "MySQL operation and connection cleanup failed",
+      );
       for (const statement of statements)
         await dumpTable(c, dbName, statement.table, path.join(dumpDir, `${statement.table}.sql`));
     }

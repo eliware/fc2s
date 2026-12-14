@@ -223,6 +223,40 @@ test("processDate ends connection and cleans work when SQL fails", async () => {
   removeTree(root);
 });
 
+test("processDate preserves SQL errors when connection cleanup fails", async () => {
+  const root = makeDirectory("fc2s-process-cleanup-failure");
+  const dependencies = {
+    config: () => cfg(root),
+    tempDir: async () => "/tmp/work",
+    mkdir: async () => {},
+    download: async () => {},
+    extract: async () => {},
+    schema: async () => [{ table: "T", sql: "BAD" }],
+    db: async () => ({
+      query: async () => {
+        throw new Error("SQL failed");
+      },
+      end: async () => {
+        throw new Error("connection cleanup failed");
+      },
+    }),
+    rm: async () => {},
+  };
+  let failure;
+  try {
+    await processDate("2025-01-02", {}, dependencies);
+  } catch (error) {
+    failure = error;
+  }
+  expect(failure).toBeInstanceOf(AggregateError);
+  expect(failure.errors.map((error) => error.message)).toEqual([
+    "SQL failed",
+    "connection cleanup failed",
+  ]);
+  expect(failure.cause.message).toBe("SQL failed");
+  removeTree(root);
+});
+
 test("processDate rejects invalid dates before loading configuration", async () => {
   let configCalls = 0;
   const config = () => {

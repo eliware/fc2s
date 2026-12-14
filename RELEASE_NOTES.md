@@ -14,7 +14,7 @@
 
 ### Fixed
 
-- Preserve download and dump errors when cleanup or output writing also fails.
+- Preserve operation errors when cleanup or output writing also fails.
 - Validate database names before passing them to `mariadb-dump`.
 - Accept the documented MySQL database name characters in dump commands.
 
