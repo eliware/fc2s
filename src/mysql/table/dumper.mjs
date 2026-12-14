@@ -23,6 +23,7 @@ export default async function dumpTable(config, database, table, file, deps = {}
   const writeFile = deps.writeFile ?? defaultWriteFile;
   const credentialsDir = await mkdtemp(path.join(deps.tmpdir ?? tmpdir(), "fc2s-mariadb-"));
   const credentialsFile = path.join(credentialsDir, "client.cnf");
+  let operationError;
   try {
     await writeFile(credentialsFile, `[client]\npassword=${optionValue(config.password)}\n`, {
       mode: 0o600,
@@ -49,7 +50,19 @@ export default async function dumpTable(config, database, table, file, deps = {}
       }
       throw error;
     }
-  } finally {
-    await rm(credentialsDir, { recursive: true, force: true });
+  } catch (error) {
+    operationError = error;
   }
+
+  try {
+    await rm(credentialsDir, { recursive: true, force: true });
+  } catch (cleanupError) {
+    if (operationError) {
+      throw new AggregateError([operationError, cleanupError], "Dump and cleanup failed", {
+        cause: operationError,
+      });
+    }
+    throw cleanupError;
+  }
+  if (operationError) throw operationError;
 }

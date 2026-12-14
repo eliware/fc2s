@@ -105,6 +105,48 @@ test("dumpTable reports injected command failure", async () => {
   ).rejects.toThrow("dump failed");
 });
 
+test("dumpTable preserves the dump error when credentials cleanup fails", async () => {
+  let failure;
+  try {
+    await dumpTable({ host: "h", port: 3306, user: "u", password: "p" }, "db", "t", "x", {
+      tmpdir: "/tmp",
+      mkdtemp: async () => "/tmp/fc2s-mariadb-test",
+      writeFile: async () => {},
+      spawn: () => child({ code: 3 }),
+      pipeline: async () => {},
+      createWriteStream: () => ({}),
+      unlink: async () => {},
+      rm: async () => {
+        throw new Error("credentials cleanup failed");
+      },
+    });
+  } catch (error) {
+    failure = error;
+  }
+  expect(failure).toBeInstanceOf(AggregateError);
+  expect(failure.errors.map((error) => error.message)).toEqual([
+    "mariadb-dump failed: 3",
+    "credentials cleanup failed",
+  ]);
+  expect(failure.cause.message).toBe("mariadb-dump failed: 3");
+});
+
+test("dumpTable reports credentials cleanup failure after a successful dump", async () => {
+  await expect(
+    dumpTable({ host: "h", port: 3306, user: "u", password: "p" }, "db", "t", "x", {
+      tmpdir: "/tmp",
+      mkdtemp: async () => "/tmp/fc2s-mariadb-test",
+      writeFile: async () => {},
+      spawn: () => child(),
+      pipeline: async () => {},
+      createWriteStream: () => ({}),
+      rm: async () => {
+        throw new Error("credentials cleanup failed");
+      },
+    }),
+  ).rejects.toThrow("credentials cleanup failed");
+});
+
 test("dumpTable kills the child and removes partial output when writing fails", async () => {
   const root = makeDirectory("mysql-write-failure");
   const file = `${root}/partial.sql`;

@@ -16,6 +16,7 @@
 
 - Preserve download and dump errors when cleanup or output writing also fails.
 - Validate database names before passing them to `mariadb-dump`.
+- Accept the documented MySQL database name characters in dump commands.
 
 ## 15.2.0 — 2026-11-24
 

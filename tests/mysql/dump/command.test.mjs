@@ -24,6 +24,15 @@ test("dumpCommand omits TLS options without a CA", () => {
   expect(args).not.toContain("--ssl-verify-server-cert");
 });
 
+test.each(["1DATABASE", "$DATABASE", "DATABASE$ARCHIVE"])(
+  "dumpCommand accepts supported database names such as %s",
+  (database) => {
+    expect(
+      dumpCommand({ host: "h", port: 1, user: "u" }, database, "1TABLE", "/tmp/client.cnf").args,
+    ).toContain(database);
+  },
+);
+
 test("dumpCommand rejects unsafe table identifiers", () => {
   expect(() =>
     dumpCommand({ host: "h", port: 1, user: "u" }, "d", "bad-name", "/tmp/client.cnf"),

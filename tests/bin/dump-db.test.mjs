@@ -130,3 +130,45 @@ test("dumpDatabase preserves an existing archive when tar fails", async () => {
   expect(fileInfo(exportDir).isDirectory()).toBe(true);
   removeTree(exportDir);
 });
+
+test("dumpDatabase preserves the dump error when staging cleanup fails", async () => {
+  const dumpError = new Error("table dump failed");
+  let removeCalls = 0;
+  let failure;
+  try {
+    await dumpDatabase("NASR", {
+      config: () => ({ exportDir: "/workspace/exports" }),
+      mkdir: async () => {},
+      rm: async () => {
+        removeCalls += 1;
+        if (removeCalls > 1) throw new Error("staging cleanup failed");
+      },
+      listTables: async () => ["APT"],
+      dumpTable: async () => {
+        throw dumpError;
+      },
+    });
+  } catch (error) {
+    failure = error;
+  }
+  expect(failure).toBeInstanceOf(AggregateError);
+  expect(failure.errors[0]).toBe(dumpError);
+  expect(failure.errors[1].message).toBe("staging cleanup failed");
+  expect(failure.cause).toBe(dumpError);
+});
+
+test("dumpDatabase reports staging cleanup failure after a successful dump", async () => {
+  let removeCalls = 0;
+  await expect(
+    dumpDatabase("NASR", {
+      config: () => ({ exportDir: "/workspace/exports" }),
+      mkdir: async () => {},
+      rm: async () => {
+        removeCalls += 1;
+        if (removeCalls > 1) throw new Error("staging cleanup failed");
+      },
+      listTables: async () => [],
+      atomicArchive: async () => {},
+    }),
+  ).rejects.toThrow("staging cleanup failed");
+});
