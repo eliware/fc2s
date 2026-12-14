@@ -1,23 +1,27 @@
 export default async function withCleanup(operation, cleanup, message) {
   let result;
   let operationError;
+  let operationFailed = false;
   try {
     result = await operation();
   } catch (error) {
+    operationFailed = true;
     operationError = error;
   }
 
   let cleanupError;
+  let cleanupFailed = false;
   try {
     await cleanup();
   } catch (error) {
+    cleanupFailed = true;
     cleanupError = error;
   }
 
-  if (operationError && cleanupError) {
+  if (operationFailed && cleanupFailed) {
     throw new AggregateError([operationError, cleanupError], message, { cause: operationError });
   }
-  if (operationError) throw operationError;
-  if (cleanupError) throw cleanupError;
+  if (operationFailed) throw operationError;
+  if (cleanupFailed) throw cleanupError;
   return result;
 }

@@ -23,6 +23,18 @@ test("withCleanup preserves an operation error when cleanup succeeds", async () 
   ).rejects.toBe(operationError);
 });
 
+test("withCleanup preserves a falsy operation error", async () => {
+  await expect(
+    withCleanup(
+      async () => {
+        throw undefined;
+      },
+      async () => {},
+      "failed",
+    ),
+  ).rejects.toBeUndefined();
+});
+
 test("withCleanup reports a cleanup error after a successful operation", async () => {
   await expect(
     withCleanup(
@@ -33,6 +45,18 @@ test("withCleanup reports a cleanup error after a successful operation", async (
       "failed",
     ),
   ).rejects.toThrow("cleanup failed");
+});
+
+test("withCleanup reports a falsy cleanup error", async () => {
+  await expect(
+    withCleanup(
+      async () => {},
+      async () => {
+        throw null;
+      },
+      "failed",
+    ),
+  ).rejects.toBeNull();
 });
 
 test("withCleanup preserves operation and cleanup errors", async () => {
@@ -56,4 +80,24 @@ test("withCleanup preserves operation and cleanup errors", async () => {
   expect(failure.errors).toEqual([operationError, cleanupError]);
   expect(failure.message).toBe("operation and cleanup failed");
   expect(failure.cause).toBe(operationError);
+});
+
+test("withCleanup aggregates falsy operation and cleanup errors", async () => {
+  let failure;
+  try {
+    await withCleanup(
+      async () => {
+        throw false;
+      },
+      async () => {
+        throw 0;
+      },
+      "operation and cleanup failed",
+    );
+  } catch (error) {
+    failure = error;
+  }
+  expect(failure).toBeInstanceOf(AggregateError);
+  expect(failure.errors).toEqual([false, 0]);
+  expect(failure.cause).toBe(false);
 });
