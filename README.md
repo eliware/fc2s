@@ -2,7 +2,7 @@
 
 ## @eliware/fc2s [![License](https://img.shields.io/github/license/eliware/fc2s)](https://github.com/eliware/fc2s/blob/main/LICENSE) [![CI](https://github.com/eliware/fc2s/actions/workflows/ci.yaml/badge.svg)](https://github.com/eliware/fc2s/actions/workflows/ci.yaml)
 
-Node.js ESM importer for FAA NASR CSV datasets with MySQL and SQLite exports.
+Imports FAA NASR CSV datasets into MySQL or SQLite and creates compressed exports.
 
 ## Table of Contents
 
@@ -15,7 +15,6 @@ Node.js ESM importer for FAA NASR CSV datasets with MySQL and SQLite exports.
 - [Troubleshooting](#troubleshooting)
 - [Security](#security)
 - [Configuration](#configuration)
-- [Operations](#operations)
 - [Support](#support)
 - [Links](#links)
 - [License](#license)
@@ -57,10 +56,6 @@ Keep `.env`, downloaded datasets, and generated exports out of Git. A repeated M
 ## Configuration
 
 See the [configuration table](docs/usage.md#install-and-configure) for defaults and required settings.
-
-## Operations
-
-See the [usage guide](docs/usage.md#select-a-dataset) for dataset selection, output names, and cleanup behavior.
 
 ## Support
 

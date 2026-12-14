@@ -1,19 +1,17 @@
 {
   "name": "@eliware/fc2s",
-  "version": "15.2.1",
+  "version": "19.0.0",
   "type": "module",
-  "description": "Node.js ESM importer for FAA NASR CSV datasets with MySQL and SQLite exports.",
+  "description": "Imports FAA NASR CSV datasets into MySQL or SQLite and creates compressed exports.",
   "keywords": [
-    "faa",
-    "nasr",
     "aviation",
     "csv",
-    "mysql",
-    "sqlite",
     "data-import",
-    "gzip",
+    "faa",
+    "mysql",
+    "nasr",
     "nodejs",
-    "esm"
+    "sqlite"
   ],
   "private": true,
   "files": [
@@ -45,10 +43,10 @@
     "adm-zip": "^0.6.1",
     "csv-parse": "^7.0.3",
     "dotenv": "^18.0.10",
-    "mysql2": "^3.24.6"
+    "mysql2": "^3.26.6"
   },
   "devDependencies": {
-    "@eliware/test": "^15.2.0",
+    "@eliware/test": "^19.0.0",
     "memfs": "^4.80.1"
   },
   "jest": {
