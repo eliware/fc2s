@@ -1,6 +1,5 @@
-const id = /^[A-Za-z_][A-Za-z0-9_]*$/;
+import validateIdentifier from "./validate-identifier.mjs";
 
 export default function identifier(value) {
-  if (!id.test(value)) throw new Error(`Unsafe identifier: ${value}`);
-  return `\`${value}\``;
+  return `\`${validateIdentifier(value)}\``;
 }
