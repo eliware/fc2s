@@ -1,7 +1,4 @@
-import { mockEffects } from "../../test-fixtures/mock-effects.mjs";
-
-await mockEffects();
-const validateColumnIdentifier = (await import("../../src/sqlite/column-identifier.mjs")).default;
+import validateColumnIdentifier from "../../src/sql/column-identifier.mjs";
 
 test("column identifier validation accepts safe names and returns them", () => {
   expect(validateColumnIdentifier("AIRPORT NAME")).toBe("AIRPORT NAME");

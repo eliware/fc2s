@@ -6,7 +6,3 @@ const sqlColumn = (await import("../../../src/schema/column/identifier.mjs")).de
 test("SQL column identifier quotes a validated name", () => {
   expect(sqlColumn("ID")).toBe("`ID`");
 });
-
-test("SQL column identifier rejects unsafe names", () => {
-  expect(() => sqlColumn("bad-name")).toThrow("Unsafe column name");
-});
