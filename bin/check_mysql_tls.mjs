@@ -17,6 +17,7 @@ const database = `NASR_TLS_CHECK_${randomBytes(6).toString("hex")}`;
 const csv = path.join(temp, "row.csv");
 const dump = path.join(temp, "table.sql");
 let connection;
+let created = false;
 
 async function expectConnectionFailure(settingsToTest, label) {
   await assert.rejects(db(settingsToTest), undefined, label);
@@ -37,6 +38,7 @@ await withCleanup(
 
     connection = await db(settings);
     await connection.query(`CREATE DATABASE \`${database}\``);
+    created = true;
     await connection.query(`CREATE TABLE \`${database}\`.tls_check (value VARCHAR(40) NOT NULL)`);
     await writeFile(csv, "verified-tls-import\n");
     await connection.query(
@@ -50,7 +52,7 @@ await withCleanup(
   async () => {
     const cleanupErrors = [];
     try {
-      if (connection) await connection.query(`DROP DATABASE IF EXISTS \`${database}\``);
+      if (created) await connection.query(`DROP DATABASE IF EXISTS \`${database}\``);
     } catch (error) {
       cleanupErrors.push(error);
     }

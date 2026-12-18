@@ -62,18 +62,22 @@ test("atomicArchive reports cleanup failure after installing the complete archiv
 test("atomicArchive keeps the archive failure when temporary cleanup also fails", async () => {
   const root = makeDirectory("atomic-archive-double-failure");
   const output = `${root}/export.tar.gz`;
-  await expect(
-    atomicArchive(
-      output,
-      async () => {
-        throw new Error("archive failed");
+  const failure = await atomicArchive(
+    output,
+    async () => {
+      throw new Error("archive failed");
+    },
+    {
+      rm: async () => {
+        throw new Error("temporary cleanup failed");
       },
-      {
-        rm: async () => {
-          throw new Error("temporary cleanup failed");
-        },
-      },
-    ),
-  ).rejects.toThrow("archive failed");
+    },
+  ).catch((error) => error);
+  expect(failure).toBeInstanceOf(AggregateError);
+  expect(failure.errors.map((error) => error.message)).toEqual([
+    "archive failed",
+    "temporary cleanup failed",
+  ]);
+  expect(failure.cause.message).toBe("archive failed");
   removeTree(root);
 });
