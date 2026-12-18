@@ -15,18 +15,18 @@ In PowerShell, replace the copy command with `Copy-Item .env.example .env`. Set 
 
 FC2S reads `.env` from the working directory. This table lists each environment variable, its default, and its required status.
 
-| Variable         | Default     | Required status                               | Purpose                                           |
-| ---------------- | ----------- | --------------------------------------------- | ------------------------------------------------- |
-| `DB_DRIVER`      | `mysql`     | Optional. Use `mysql` or `sqlite`.            | Selects the import backend.                       |
-| `MYSQL_HOSTNAME` | None        | Required when `DB_DRIVER=mysql`.              | MySQL-compatible server host name.                |
-| `MYSQL_USERNAME` | None        | Required when `DB_DRIVER=mysql`.              | MySQL account name.                               |
-| `MYSQL_PASSWORD` | None        | Required when `DB_DRIVER=mysql`.              | MySQL account password.                           |
-| `MYSQL_PORT`     | `3306`      | Optional when `DB_DRIVER=mysql`.              | MySQL TCP port, from 1 through 65535.             |
-| `MYSQL_SSL_CA`   | Unset       | Optional. Required when the server needs TLS. | Path to a trusted PEM CA bundle.                  |
-| `NASR_PREFIX`    | `NASR_`     | Optional.                                     | Prefix for MySQL database names and export names. |
-| `EXPORT_DIR`     | `./exports` | Optional.                                     | Directory for archives and temporary staging.     |
+| Variable            | Default     | Required status                               | Purpose                                           |
+| ------------------- | ----------- | --------------------------------------------- | ------------------------------------------------- |
+| `DB_DRIVER`         | `mysql`     | Optional. Use `mysql` or `sqlite`.            | Selects the import backend.                       |
+| `MYSQL_HOST`        | None        | Required when `DB_DRIVER=mysql`.              | MySQL-compatible server host name.                |
+| `MYSQL_USER`        | None        | Required when `DB_DRIVER=mysql`.              | MySQL account name.                               |
+| `MYSQL_PASSWORD`    | None        | Required when `DB_DRIVER=mysql`.              | MySQL account password.                           |
+| `MYSQL_PORT`        | `3306`      | Optional when `DB_DRIVER=mysql`.              | MySQL TCP port, from 1 through 65535.             |
+| `MYSQL_TLS_CA_FILE` | Unset       | Optional. Required when the server needs TLS. | Path to a trusted PEM CA bundle.                  |
+| `NASR_PREFIX`       | `NASR_`     | Optional.                                     | Prefix for MySQL database names and export names. |
+| `EXPORT_DIR`        | `./exports` | Optional.                                     | Directory for archives and temporary staging.     |
 
-Use `MYSQL_HOSTNAME`, `MYSQL_USERNAME`, and `MYSQL_PASSWORD` only for MySQL imports. SQLite uses Node.js built-in `node:sqlite` and does not require a MySQL server or credentials. Relative `EXPORT_DIR` paths start from the repository root when you run the commands there.
+Use `MYSQL_HOST`, `MYSQL_USER`, and `MYSQL_PASSWORD` only for MySQL imports. SQLite uses Node.js built-in `node:sqlite` and does not require a MySQL server or credentials. Relative `EXPORT_DIR` paths start from the repository root when you run the commands there.
 
 Set a prefix that begins with a letter or underscore and uses only letters, digits, or underscores. FC2S adds the release date to the prefix. Keep `.env` local because it can contain credentials.
 
@@ -42,16 +42,16 @@ For MySQL, set the backend and connection values:
 
 ```dotenv
 DB_DRIVER=mysql
-MYSQL_HOSTNAME=your_mysql_host
-MYSQL_USERNAME=your_mysql_user
+MYSQL_HOST=your_mysql_host
+MYSQL_USER=your_mysql_user
 MYSQL_PASSWORD=your_mysql_password
 MYSQL_PORT=3306
 NASR_PREFIX=NASR_
 EXPORT_DIR=./exports
-# MYSQL_SSL_CA=/path/to/ca-chain.pem
+# MYSQL_TLS_CA_FILE=/path/to/ca-chain.pem
 ```
 
-When `MYSQL_SSL_CA` has a path, FC2S enables TLS and verifies the CA chain and server host name for MySQL connections and `mariadb-dump`. Use a host name that appears in the server certificate. Keep the value unset when the server allows connections without TLS.
+When `MYSQL_TLS_CA_FILE` has a path, FC2S enables TLS and verifies the CA chain and server host name for MySQL connections and `mariadb-dump`. Use a host name that appears in the server certificate. Keep the value unset when the server allows connections without TLS.
 
 ## Select a dataset
 
@@ -109,9 +109,9 @@ The command reads MySQL connection values from `.env`. It writes `EXPORT_DIR/DAT
 
 ## Verify MySQL TLS
 
-Set `MYSQL_SSL_CA` to the server's trusted CA bundle before you run this check. Use a MySQL account that can create and drop databases.
+Set `MYSQL_TLS_CA_FILE` to the server's trusted CA bundle before you run this check. Use a MySQL account that can create and drop databases.
 
-Run the TLS integration check only when the server certificate matches `MYSQL_HOSTNAME`:
+Run the TLS integration check only when the server certificate matches `MYSQL_HOST`:
 
 ```sh
 node bin/check_mysql_tls.mjs
@@ -125,7 +125,7 @@ MySQL imports require a reachable MySQL-compatible server, `mariadb-dump`, and `
 
 The server must allow `LOAD DATA LOCAL INFILE`. MariaDB commonly requires `local_infile=ON`. FC2S streams CSV data from the client host, so the CSV files do not require storage on the database server.
 
-FC2S uses TLS only when `MYSQL_SSL_CA` is set. It verifies the CA chain and server host name for database connections and `mariadb-dump`. Keep the variable unset when the server permits connections without TLS.
+FC2S uses TLS only when `MYSQL_TLS_CA_FILE` is set. It verifies the CA chain and server host name for database connections and `mariadb-dump`. Keep the variable unset when the server permits connections without TLS.
 
 ## Diagnostics
 

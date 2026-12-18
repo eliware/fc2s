@@ -6,7 +6,7 @@ Read the command output first. To see more, run the date-specific command with `
 
 **`Unsupported database driver`** — Set `DB_DRIVER` in `.env` to `mysql` or `sqlite`.
 
-**`Missing MYSQL_HOSTNAME`, `Missing MYSQL_USERNAME`, or `Missing MYSQL_PASSWORD`** — These settings are required only for MySQL. Add them to `.env`. SQLite does not use them.
+**`Missing MYSQL_HOST`, `Missing MYSQL_USER`, or `Missing MYSQL_PASSWORD`** — These settings are required only for MySQL. Add them to `.env`. SQLite does not use them.
 
 **`node:sqlite` is unavailable** — Install Node.js 26 or newer. Check the active version with `node --version`.
 
@@ -26,9 +26,9 @@ When an operation and its cleanup both fail, FC2S reports both errors. Read each
 
 ## MySQL
 
-**Connection refused, timeout, or authentication error** — Check `MYSQL_HOSTNAME`, `MYSQL_PORT`, credentials, network access, and account permissions. The default port is `3306`.
+**Connection refused, timeout, or authentication error** — Check `MYSQL_HOST`, `MYSQL_PORT`, credentials, network access, and account permissions. The default port is `3306`.
 
-**TLS certificate or host-name error** — Set `MYSQL_SSL_CA` to a readable PEM bundle that trusts the server certificate. Connect with a host name listed in that certificate. FC2S rejects invalid CA chains and host-name mismatches. Remove `MYSQL_SSL_CA` only if the server permits connections without TLS.
+**TLS certificate or host-name error** — Set `MYSQL_TLS_CA_FILE` to a readable PEM bundle that trusts the server certificate. Connect with a host name listed in that certificate. FC2S rejects invalid CA chains and host-name mismatches. Remove `MYSQL_TLS_CA_FILE` only if the server permits connections without TLS.
 
 **`mariadb-dump` cannot start** — Install MariaDB client tools and make sure `mariadb-dump` is on `PATH`. `npm ci` does not install this system command.
 

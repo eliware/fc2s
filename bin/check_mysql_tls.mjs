@@ -5,11 +5,12 @@ import os from "node:os";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
 import config from "../src/config.mjs";
-import { db, dumpTable } from "../src/mysql.mjs";
+import db from "../src/mysql/connection.mjs";
+import dumpTable from "../src/mysql/table/dumper.mjs";
 import withCleanup from "../src/with-cleanup.mjs";
 
 const settings = config();
-if (!settings.sslCa) throw new Error("Set MYSQL_SSL_CA to run the TLS integration check");
+if (!settings.sslCa) throw new Error("Set MYSQL_TLS_CA_FILE to run the TLS integration check");
 
 const temp = await mkdtemp(path.join(os.tmpdir(), "fc2s-mysql-tls-"));
 const database = `NASR_TLS_CHECK_${randomBytes(6).toString("hex")}`;

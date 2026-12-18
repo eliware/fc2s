@@ -14,7 +14,7 @@ SQLite imports run locally through Node.js built-in `node:sqlite`. They do not r
 
 FC2S reads settings from the process environment and `.env` in the repository root. It accepts `DB_DRIVER=mysql` or `DB_DRIVER=sqlite`. MySQL credentials are required only when `DB_DRIVER=mysql`.
 
-The [usage guide](usage.md#install-and-configure) lists every environment variable, its default, and its required status. When `MYSQL_SSL_CA` contains a path, FC2S verifies the trusted CA chain and server host name. Keep the variable unset when the server allows connections without TLS.
+The [usage guide](usage.md#install-and-configure) lists every environment variable, its default, and its required status. When `MYSQL_TLS_CA_FILE` contains a path, FC2S verifies the trusted CA chain and server host name. Keep the variable unset when the server allows connections without TLS.
 
 ## Import workflow
 

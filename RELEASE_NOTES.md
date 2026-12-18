@@ -1,5 +1,15 @@
 # Release Notes
 
+## 20.1.0 — 2026-12-18
+
+### Changed
+
+- Remove package subpath exports and import implementation modules directly.
+
+- Update dependencies and the shared test package.
+- Rename MySQL settings to `MYSQL_HOST`, `MYSQL_USER`, and `MYSQL_TLS_CA_FILE`. Update local environment files before importing.
+- Scope glob and minimatch overrides to the shared test package.
+
 ## 19.0.0 — 2026-12-14
 
 ### Changed

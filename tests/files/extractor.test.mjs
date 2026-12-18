@@ -11,7 +11,6 @@ import {
 
 await mockEffects();
 const extract = (await import("../../src/files/extractor.mjs")).default;
-const { extract: extractThroughFacade } = await import("../../src/files.mjs");
 
 test("extract writes files and directories from ZIP entries", async () => {
   const root = makeDirectory("extract");
@@ -40,7 +39,7 @@ test("extract rejects unsafe ZIP paths", async () => {
     getData: () => Buffer.from("x"),
   };
   await expect(
-    extractThroughFacade("archive.zip", `${root}/out`, {
+    extract("archive.zip", `${root}/out`, {
       AdmZip: class {
         getEntries() {
           return [unsafe];

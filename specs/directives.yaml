@@ -1,4 +1,4 @@
-version: "19.0"
+version: "20.1"
 description: Repository requirements for FC2S.
 directives:
   - id: E-8000.0

@@ -11,7 +11,6 @@ import {
 
 await mockEffects();
 const dumpTable = (await import("../../../src/mysql/table/dumper.mjs")).default;
-const { dumpTable: dumpThroughFacade } = await import("../../../src/mysql.mjs");
 
 function child({ output = "", error = "", code = 0 } = {}) {
   const p = new EventEmitter();
@@ -61,19 +60,6 @@ test("dumpTable uses injected process and pipeline", async () => {
   expect(calls[0].args).toContain("--ssl-verify-server-cert");
   expect(calls[0].args).toContain("/ca.pem");
   expect(fileExists(calls[0].args[0].slice("--defaults-file=".length))).toBe(false);
-});
-
-test("mysql facade delegates table dumping", async () => {
-  let command;
-  await dumpThroughFacade({ host: "h", port: 3306, user: "u", password: "p" }, "db", "t", "x", {
-    spawn: (name) => {
-      command = name;
-      return child();
-    },
-    pipeline: async () => {},
-    createWriteStream: () => ({}),
-  });
-  expect(command).toBe("mariadb-dump");
 });
 
 test("dumpTable keeps TLS optional when no CA is configured", async () => {

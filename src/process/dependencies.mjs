@@ -1,19 +1,16 @@
 import { mkdir as defaultMkdir, stat as defaultStat } from "node:fs/promises";
 import defaultConfig from "../config.mjs";
-import {
-  tempDir as defaultTempDir,
-  download as defaultDownload,
-  extract as defaultExtract,
-  rm as defaultRm,
-} from "../files.mjs";
+import defaultTempDir from "../files/temp-directory.mjs";
+import defaultDownload from "../files/transfer.mjs";
+import defaultExtract from "../files/extractor.mjs";
+import { rm as defaultRm } from "node:fs/promises";
 import defaultSchema from "../schema.mjs";
-import { db as defaultDb, dumpTable as defaultDumpTable } from "../mysql.mjs";
+import defaultDb from "../mysql/connection.mjs";
+import defaultDumpTable from "../mysql/table/dumper.mjs";
 import defaultImportSqlite from "../sqlite.mjs";
-import {
-  atomicArchive as defaultAtomicArchive,
-  gzipFile as defaultGzipFile,
-  tarGz as defaultTarGz,
-} from "../archive.mjs";
+import defaultAtomicArchive from "../archive/atomic.mjs";
+import defaultGzipFile from "../archive/gzip.mjs";
+import defaultTarGz from "../archive/tar.mjs";
 
 export const defaultDependencies = {
   config: defaultConfig,

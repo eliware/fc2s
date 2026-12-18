@@ -1,8 +1,10 @@
 import path from "node:path";
 import { mkdir, rm, stat } from "node:fs/promises";
 import config from "../config.mjs";
-import { listTables, dumpTable } from "../mysql.mjs";
-import { atomicArchive, tarGz } from "../archive.mjs";
+import listTables from "../mysql/table/list.mjs";
+import dumpTable from "../mysql/table/dumper.mjs";
+import atomicArchive from "../archive/atomic.mjs";
+import tarGz from "../archive/tar.mjs";
 
 const defaultDependencies = {
   config,
