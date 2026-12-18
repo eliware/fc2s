@@ -22,6 +22,8 @@
 
 ### Fixed
 
+- Name the current MySQL environment variables in missing credential errors.
+
 - Preserve operation errors when cleanup or output writing also fails.
 - Validate database names before passing them to `mariadb-dump` and accept the supported name characters.
 

@@ -4,8 +4,8 @@ await mockEffects();
 const validateMysqlCredentials = (await import("../../src/config/mysql-credentials.mjs")).default;
 
 test.each([
-  ["host", "HOSTNAME"],
-  ["user", "USERNAME"],
+  ["host", "HOST"],
+  ["user", "USER"],
   ["password", "PASSWORD"],
 ])("credential validation requires %s", (key, envKey) => {
   expect(() =>
