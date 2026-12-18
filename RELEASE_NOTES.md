@@ -4,11 +4,16 @@
 
 ### Changed
 
-- Remove package subpath exports and import implementation modules directly.
-
+- Remove package subpath exports. Use the command launchers for imports and database dumps.
 - Update dependencies and the shared test package.
-- Rename MySQL settings to `MYSQL_HOST`, `MYSQL_USER`, and `MYSQL_TLS_CA_FILE`. Update local environment files before importing.
+- Rename MySQL settings to `MYSQL_HOST`, `MYSQL_USER`, and `MYSQL_TLS_CA_FILE`. Update environment files and deployment settings before importing.
 - Scope glob and minimatch overrides to the shared test package.
+
+### Fixed
+
+- Name the current MySQL environment variables in missing credential errors.
+- Prevent the TLS check from dropping a database it failed to create.
+- Report archive cleanup errors alongside archive creation errors.
 
 ## 19.0.0 — 2026-12-14
 
@@ -21,8 +26,6 @@
 - Require `mariadb-dump` for MySQL exports and document the updated requirement.
 
 ### Fixed
-
-- Name the current MySQL environment variables in missing credential errors.
 
 - Preserve operation errors when cleanup or output writing also fails.
 - Validate database names before passing them to `mariadb-dump` and accept the supported name characters.

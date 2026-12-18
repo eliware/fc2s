@@ -15,6 +15,9 @@ In PowerShell, replace the copy command with `Copy-Item .env.example .env`. Set 
 
 FC2S reads `.env` from the working directory. This table lists each environment variable, its default, and its required status.
 
+When you upgrade from 19.0.0, rename `MYSQL_HOSTNAME` to `MYSQL_HOST` and `MYSQL_USERNAME` to `MYSQL_USER`.
+Rename `MYSQL_SSL_CA` to `MYSQL_TLS_CA_FILE` if you use TLS. Update your deployment settings before you run imports.
+
 | Variable            | Default     | Required status                               | Purpose                                           |
 | ------------------- | ----------- | --------------------------------------------- | ------------------------------------------------- |
 | `DB_DRIVER`         | `mysql`     | Optional. Use `mysql` or `sqlite`.            | Selects the import backend.                       |
