@@ -4,7 +4,7 @@
 
 ### Changed
 
-- Update the `glob` override for `@eliware/test` to 15.0.5 to fix GHSA-ph72-6qx5-m2gq.
+- Update the `glob` override for `@eliware/test` to 15.0.20 to fix GHSA-ph72-6qx5-m2gq.
 - Limit support to Enterprise Linux.
 - Keep the NAS deployment on push and remove the Dev checks. Send Discord notices for version tags without SSH.
 - Use lowercase project names in the guides and command examples.
