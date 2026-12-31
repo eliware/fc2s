@@ -1,12 +1,110 @@
-version: "20.1"
-description: Repository requirements for FC2S.
+version: "27.0.0"
+description: Requirements for FAA NASR imports and database exports in @eliware/fc2s.
 directives:
+  # Commands and configuration
   - id: E-8000.0
     dos:
-      - Import FAA NASR CSV datasets into MySQL or SQLite using the selected driver.
-      - Preserve source field values as text in SQLite tables.
-      - Create backend-specific gzip exports after completed imports.
-      - Remove process-owned temporary files after exports complete.
+      - Import FAA NASR CSV files into MySQL or SQLite with Node.js 26 or newer and native ESM.
+      - Run the launchers in bin/ from the repository root.
+      - Read .env from the working directory. Let process variables override .env.
+      - Default DB_DRIVER to mysql, NASR_PREFIX to NASR_ and EXPORT_DIR to ./exports.
+      - Validate the driver and database name before the import.
+      - For MySQL, require MYSQL_HOST, MYSQL_USER and MYSQL_PASSWORD.
+      - Default MYSQL_PORT to 3306. Accept integers from 1 through 65535.
+      - For SQLite, use node:sqlite without a MySQL connection or credentials.
+      - Print the archive path for each completed import.
+      - Report failures on stderr with exit code 1.
+      - Support FC2S_VERBOSE=1, DEBUG=fc2s and DEBUG=* for diagnostic output on stderr.
     donts:
-      - Do not commit credentials, downloaded datasets, or generated exports.
-      - Do not pass passwords directly in process command arguments.
+      - Do not commit credentials, downloaded datasets, staging files or generated archives.
+      - Do not print passwords or include them in command arguments.
+  # FAA releases
+  - id: E-8000.1
+    dos:
+      - Read the FAA NASR subscription page and list distinct dates from newest to oldest.
+      - Keep the FAA calendar date unchanged in every host time zone.
+      - For npm run get:dates, list ISO dates without importing data.
+      - Label the first date as preview and the second as current when available.
+      - For npm run latest, select the newest date.
+      - For npm run current, select the second newest date or the only available date.
+      - For bin/get_sqlite_current.mjs, select the current date and override DB_DRIVER with sqlite.
+      - For bin/get_all.mjs, import each date in order from oldest to newest.
+      - Stop on the first failed import. Keep the archives from completed dates.
+      - For bin/get_date.mjs, accept a valid YYYY-MM-DD calendar date and optional --verbose.
+      - Build the FAA ZIP URL with a two-digit day, short English month and four-digit year in UTC.
+      - Use NASR_PREFIX and the date with underscores for the database and archive base name.
+    donts:
+      - Do not import a listed release if the FAA request fails or the list contains no dates.
+      - Do not select a different release when an explicit date fails.
+  # Source files and table selection
+  - id: E-8000.2
+    dos:
+      - Download each ZIP into a new temporary directory. Reject failed HTTP responses.
+      - Keep extraction inside that directory. Reject unsafe paths and symbolic links.
+      - Read files that end in _CSV_DATA_STRUCTURE.csv from the extraction root.
+      - Remove outer whitespace from schema fields and skip blank rows and the CSV File header.
+      - Group rows by table in source order. Preserve the column order.
+      - Prefer TABLE.csv. If no exact match exists, accept only one matching TABLE_*.csv file.
+      - Skip individual tables without a unique match. Fail if no usable tables remain.
+      - Validate table and column identifiers before building SQL statements.
+      - Report the source file on schema parse errors.
+    donts:
+      - Do not use a schema file as table data.
+      - For an empty plan, do not change staging files, databases or archives.
+  # MySQL
+  - id: E-8000.3
+    dos:
+      - Use mysql2 and LOAD DATA LOCAL INFILE to read the selected CSV files from the client.
+      - If MYSQL_TLS_CA_FILE has a value, verify the CA chain and host name for imports and dumps.
+      - After source validation, drop and recreate only the selected database with utf8mb4.
+      - Use VARCHAR with the declared length or 255 by default. Map NUMBER to DECIMAL(30,10).
+      - Use TEXT for other field types. Allow null values when the schema specifies Yes.
+      - Skip the header during loading. Close the connection on success and failure.
+      - Use mariadb-dump to write one SQL file for each table.
+      - Use a temporary client file with mode 0600 for the password. Remove it after each dump.
+      - Check both process exit and file output before archiving the SQL files with tar.
+      - For bin/dump_db.mjs, validate the supplied name and export the existing MySQL database.
+      - Remove the standalone dump staging directory before and after the operation.
+    donts:
+      - Do not drop the source database during a standalone dump.
+      - Do not remove the imported MySQL database after export.
+  # SQLite
+  - id: E-8000.4
+    dos:
+      - Create all tables and load all rows in one transaction.
+      - Use TEXT columns and prepared inserts.
+      - Preserve leading zeros, decimal strings and empty fields.
+      - Ignore a byte order mark and empty lines.
+      - Skip the first record only if every field matches its column name in order.
+      - Reject rows with an incorrect field count.
+      - Report the table, file and available record number.
+      - On failure, issue ROLLBACK. Close the database before compression.
+    donts:
+      - Do not convert source text to numbers or dates.
+      - Do not require MySQL tools for SQLite imports.
+  # Archives and recovery
+  - id: E-8000.5
+    dos:
+      - Write NAME.sql.tar.gz for MySQL and NAME.sqlite.gz for SQLite under EXPORT_DIR.
+      - Use a temporary directory beside the target archive.
+      - Replace the target by atomic rename only after compression produces a nonempty file.
+      - Remove temporary archive files and downloads on success and failure.
+      - Remove import staging files after export succeeds.
+      - On failure, report the import error and any cleanup errors together.
+      - Document that retries replace staging data and drop the matching MySQL database.
+      - Align docs/requirements.md and the usage and recovery guides with these rules.
+    donts:
+      - Do not remove a prior archive if compression fails.
+      - Do not prune archives for other dates. MySQL failures can result in incomplete data.
+  # Verification
+  - id: E-8000.6
+    dos:
+      - Test date selection in UTC and Asia/Tokyo with the same FAA labels.
+      - Test invalid dates, empty lists, failed downloads and unsafe ZIP entries.
+      - Test exact, ambiguous and missing CSV matches with synthetic FAA files.
+      - Verify that an empty plan preserves the database, staging files and prior archive.
+      - Test both drivers, text fidelity, rollback, failed dumps, archive replacement and cleanup.
+      - Keep bin/check_mysql_tls.mjs as a separate integration check with a temporary database.
+      - Test CA and host name failures before testing a valid TLS import and dump.
+    donts:
+      - Do not require live FAA downloads or production credentials for automated unit tests.
