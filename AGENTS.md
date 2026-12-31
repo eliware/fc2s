@@ -2,7 +2,7 @@
 
 ## Project
 
-FC2S imports FAA NASR CSV datasets into MySQL or SQLite and creates compressed exports. Eliware owns this repository.
+fc2s imports FAA NASR CSV datasets into MySQL or SQLite and creates compressed exports. eliware owns this repository.
 
 ## Scope and boundaries
 
@@ -14,7 +14,7 @@ Keep implementation modules in `src/`, launchers in `bin/`, tests in `tests/`, a
 
 ## Development
 
-Use Node.js 26 or newer and native ESM. Run `npm ci` before development.
+fc2s supports only Enterprise Linux. Use Node.js 26 or newer and native ESM. Run `npm ci` before development.
 
 ## Validation
 

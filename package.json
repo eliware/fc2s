@@ -1,6 +1,6 @@
 {
   "name": "@eliware/fc2s",
-  "version": "20.1.0",
+  "version": "27.0.0",
   "type": "module",
   "description": "Imports FAA NASR CSV datasets into MySQL or SQLite and creates compressed exports.",
   "keywords": [
@@ -40,13 +40,13 @@
     "node": ">=26"
   },
   "dependencies": {
-    "adm-zip": "^0.6.1",
+    "adm-zip": "^0.7.2",
     "csv-parse": "^7.0.3",
     "dotenv": "^18.0.10",
     "mysql2": "^3.27.0"
   },
   "devDependencies": {
-    "@eliware/test": "^20.1.0",
+    "@eliware/test": "^27.0.0",
     "memfs": "^4.80.1"
   },
   "jest": {

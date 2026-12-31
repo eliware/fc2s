@@ -1,5 +1,15 @@
 # Release Notes
 
+## 27.0.0 — 2026-12-31
+
+### Changed
+
+- Limit support to Enterprise Linux.
+- Keep the NAS deployment on push and remove the Dev checks. Send Discord notices for version tags without SSH.
+- Use lowercase project names in the guides and command examples.
+- Specify how fc2s selects FAA releases, protects imports, and recovers archives.
+- Update `adm-zip` to 0.7.2 and `@eliware/test` to 27.0.0. Refresh indirect dependencies.
+
 ## 20.1.0 — 2026-12-18
 
 ### Changed
@@ -34,12 +44,12 @@
 
 ### Added
 
-- Add a NAS deployment target to the Eliware Knit configuration.
+- Add a NAS deployment target to the eliware knit configuration.
 - Add package subpath exports for the archive, file, and MySQL modules.
 
 ### Changed
 
-- Set the FC2S package version to 15.2.0 and update Eliware Test to 15.2.0.
+- Set the fc2s package version to 15.2.0 and update eliware test to 15.2.0.
 - Refresh the package lockfile with current compatible dependency versions.
 - Refactor implementation modules to use one default export and private helpers.
 - Separate download progress, schema column mapping, and SQLite table definition modules.
@@ -60,11 +70,11 @@
 - Add optional verified TLS for MySQL connections, CSV imports, and SQL dumps.
 - Add a MySQL TLS integration check for CA and host-name verification and local CSV streaming.
 - Add user guides, requirements, troubleshooting, CLI indexes, and repository specifications.
-- Add GitHub Actions validation and the Eliware Knit deployment workflow.
+- Add GitHub Actions validation and the eliware knit deployment workflow.
 
 ### Changed
 
-- Use Node.js 26 and native ESM. Follow Eliware Test v15.0.1 conventions.
+- Use Node.js 26 and native ESM. Follow eliware test v15.0.1 conventions.
 - Update dependencies, repository metadata, and validation scripts.
 - Stream FAA ZIP downloads to disk and delete incomplete files after failures.
 - Run `all` imports sequentially from oldest date to newest.

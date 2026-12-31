@@ -21,11 +21,11 @@ Imports FAA NASR CSV datasets into MySQL or SQLite and creates compressed export
 
 ## Features
 
-FC2S imports FAA NASR CSV datasets into MySQL or SQLite and writes compressed exports.
+fc2s imports FAA NASR CSV datasets into MySQL or SQLite and writes compressed exports.
 
 ## Requirements
 
-Use Node.js 26 or later and npm 12 or later. MySQL imports require a MySQL-compatible server, `mariadb-dump`, and `tar`. SQLite uses Node.js built-in `node:sqlite`.
+fc2s supports only Enterprise Linux. Use Node.js 26 or later and npm 12 or later. MySQL imports require a MySQL-compatible server, `mariadb-dump`, and `tar`. SQLite uses Node.js built-in `node:sqlite`.
 
 ## Setup
 
@@ -75,4 +75,4 @@ For help, questions, or to chat with the author and community, visit:
 
 ## License
 
-[MIT © Eliware](LICENSE)
+[MIT © eliware](LICENSE)

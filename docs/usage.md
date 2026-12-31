@@ -2,7 +2,7 @@
 
 ## Install and configure
 
-FC2S requires Node.js 26 or newer and npm 12 or newer. Run commands from the repository root.
+fc2s requires Node.js 26 or newer and npm 12 or newer. Run commands from the repository root.
 
 Install dependencies and create a local environment file:
 
@@ -11,9 +11,9 @@ npm ci
 cp .env.example .env
 ```
 
-In PowerShell, replace the copy command with `Copy-Item .env.example .env`. Set `DB_DRIVER=sqlite` to use the local SQLite backend. Set `DB_DRIVER=mysql` to use MySQL.
+Set `DB_DRIVER=sqlite` to use the local SQLite backend. Set `DB_DRIVER=mysql` to use MySQL.
 
-FC2S reads `.env` from the working directory. This table lists each environment variable, its default, and its required status.
+fc2s reads `.env` from the working directory. This table lists each environment variable, its default, and its required status.
 
 When you upgrade from 19.0.0, rename `MYSQL_HOSTNAME` to `MYSQL_HOST` and `MYSQL_USERNAME` to `MYSQL_USER`.
 Rename `MYSQL_SSL_CA` to `MYSQL_TLS_CA_FILE` if you use TLS. Update your deployment settings before you run imports.
@@ -31,7 +31,7 @@ Rename `MYSQL_SSL_CA` to `MYSQL_TLS_CA_FILE` if you use TLS. Update your deploym
 
 Use `MYSQL_HOST`, `MYSQL_USER`, and `MYSQL_PASSWORD` only for MySQL imports. SQLite uses Node.js built-in `node:sqlite` and does not require a MySQL server or credentials. Relative `EXPORT_DIR` paths start from the repository root when you run the commands there.
 
-Set a prefix that begins with a letter or underscore and uses only letters, digits, or underscores. FC2S adds the release date to the prefix. Keep `.env` local because it can contain credentials.
+Set a prefix that begins with a letter or underscore and uses only letters, digits, or underscores. fc2s adds the release date to the prefix. Keep `.env` local because it can contain credentials.
 
 For example, use this minimal file for SQLite:
 
@@ -54,7 +54,7 @@ EXPORT_DIR=./exports
 # MYSQL_TLS_CA_FILE=/path/to/ca-chain.pem
 ```
 
-When `MYSQL_TLS_CA_FILE` has a path, FC2S enables TLS and verifies the CA chain and server host name for MySQL connections and `mariadb-dump`. Use a host name that appears in the server certificate. Keep the value unset when the server allows connections without TLS.
+When `MYSQL_TLS_CA_FILE` has a path, fc2s enables TLS and verifies the CA chain and server host name for MySQL connections and `mariadb-dump`. Use a host name that appears in the server certificate. Keep the value unset when the server allows connections without TLS.
 
 ## Select a dataset
 
@@ -81,11 +81,11 @@ node bin/get_sqlite_current.mjs
 
 The import commands use `DB_DRIVER` and the other values in `.env`, except `get_sqlite_current.mjs`, which always selects SQLite. The date-specific command accepts `--verbose` to print progress and error details. All completed import commands print the output archive path.
 
-FC2S reads FAA release labels and ignores page-modified timestamps. The date command checks the `YYYY-MM-DD` format and calendar date before it builds the FAA ZIP URL. It does not check if the date appears in the release list. The command fails if the FAA archive is unavailable. If no dates appear, check the network connection and the FAA subscription page.
+fc2s reads FAA release labels and ignores page-modified timestamps. The date command checks the `YYYY-MM-DD` format and calendar date before it builds the FAA ZIP URL. It does not check if the date appears in the release list. The command fails if the FAA archive is unavailable. If no dates appear, check the network connection and the FAA subscription page.
 
 ## Read the output
 
-FC2S replaces hyphens in a date with underscores when it builds a database name. With the default prefix, date `2026-10-29` uses database name `NASR_2026_10_29`.
+fc2s replaces hyphens in a date with underscores when it builds a database name. With the default prefix, date `2026-10-29` uses database name `NASR_2026_10_29`.
 
 | Backend | Archive path                            | Contents                                                           |
 | ------- | --------------------------------------- | ------------------------------------------------------------------ |
@@ -94,11 +94,11 @@ FC2S replaces hyphens in a date with underscores when it builds a database name.
 
 SQLite stores imported columns as text. This preserves source values such as leading zeros and decimal strings. Decompress the `.sqlite.gz` file before opening it with a SQLite tool.
 
-FC2S keeps the MySQL database and completed archive. It removes the download, extracted files, and staging directory after a completed import. It does not remove archives for older dates. It replaces the same-date SQLite staging directory before each import.
+fc2s keeps the MySQL database and completed archive. It removes the download, extracted files, and staging directory after a completed import. It does not remove archives for older dates. It replaces the same-date SQLite staging directory before each import.
 
-If you must preserve a date's MySQL database, save a copy before import. FC2S drops and recreates that database, which deletes its current contents. Set `NASR_PREFIX` to prevent name collisions with other applications. Check that `EXPORT_DIR` and temporary storage provide sufficient capacity for the ZIP, extracted CSV files, database, and compressed archive.
+If you must preserve a date's MySQL database, save a copy before import. fc2s drops and recreates that database, which deletes its current contents. Set `NASR_PREFIX` to prevent name collisions with other applications. Check that `EXPORT_DIR` and temporary storage provide sufficient capacity for the ZIP, extracted CSV files, database, and compressed archive.
 
-If an import fails, inspect the error and same-date database or staging directory before retrying. A failed MySQL import can stop with an incomplete database. Retrying drops and recreates that database. FC2S writes archives through a temporary file. It replaces the prior archive after it creates a nonempty archive.
+If an import fails, inspect the error and same-date database or staging directory before retrying. A failed MySQL import can stop with an incomplete database. Retrying drops and recreates that database. fc2s writes archives through a temporary file. It replaces the prior archive after it creates a nonempty archive.
 
 ## Export an existing MySQL database
 
@@ -126,9 +126,9 @@ The check rejects an invalid CA and a host name that does not match the certific
 
 MySQL imports require a reachable MySQL-compatible server, `mariadb-dump`, and `tar` on `PATH`. The database account must have permission to create and drop databases, create tables, load data, list tables, and dump table contents.
 
-The server must allow `LOAD DATA LOCAL INFILE`. MariaDB commonly requires `local_infile=ON`. FC2S streams CSV data from the client host, so the CSV files do not require storage on the database server.
+The server must allow `LOAD DATA LOCAL INFILE`. MariaDB commonly requires `local_infile=ON`. fc2s streams CSV data from the client host, so the CSV files do not require storage on the database server.
 
-FC2S uses TLS only when `MYSQL_TLS_CA_FILE` is set. It verifies the CA chain and server host name for database connections and `mariadb-dump`. Keep the variable unset when the server permits connections without TLS.
+fc2s uses TLS only when `MYSQL_TLS_CA_FILE` is set. It verifies the CA chain and server host name for database connections and `mariadb-dump`. Keep the variable unset when the server permits connections without TLS.
 
 ## Diagnostics
 

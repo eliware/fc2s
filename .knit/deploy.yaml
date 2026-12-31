@@ -2,13 +2,6 @@ version: 1
 on:
   push:
     deployments:
-      - target: dev
-        cwd: /eliware/fc2s
-        timeoutMs: 300000
-        commands:
-          - git pull
-          - npm ci
-          - npm test
       - target: nas
         cwd: /eliware/fc2s
         timeoutMs: 300000
@@ -16,3 +9,6 @@ on:
           - git pull
           - npm ci
           - npm test
+  tags:
+    v*:
+      deployments: []
