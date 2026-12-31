@@ -21,31 +21,27 @@ Imports FAA NASR CSV datasets into MySQL or SQLite and creates compressed export
 
 ## Features
 
-fc2s imports FAA NASR CSV datasets into MySQL or SQLite and writes compressed exports.
+Select a release by date or import all available releases. Export an existing MySQL database without a new FAA download.
 
 ## Requirements
 
-fc2s supports only Enterprise Linux. Use Node.js 26 or later and npm 12 or later. MySQL imports require a MySQL-compatible server, `mariadb-dump`, and `tar`. SQLite uses Node.js built-in `node:sqlite`.
+Use Enterprise Linux with Node.js 26 or newer and npm 12 or newer. Check the [database requirements](docs/requirements.md#runtime).
 
 ## Setup
 
-Run `npm ci` from the repository root. If you do not have a local `.env` file, copy `.env.example` to `.env`. Set the driver and connection values in the local file.
+Run `npm ci` from the repository root. Follow the [setup guide](docs/usage.md#install-and-configure).
 
 ## Usage
 
-Run `npm run get:dates` to list FAA release dates. Run `npm run current` or `npm run latest` to import a dataset and create its compressed export.
-
-See the [usage guide](docs/usage.md), [command index](bin/README.md), and [release notes](RELEASE_NOTES.md). Find all user guides in the [documentation index](docs/README.md).
+Run `npm run get:dates` to list FAA releases. See the [documentation index](docs/README.md) and [release notes](RELEASE_NOTES.md).
 
 ## Development
 
-Use native ESM for maintained JavaScript modules. Read [AGENTS.md](AGENTS.md) for contributor instructions and the [specification index](specs/README.md) for repository rules.
+Read the [contributor instructions](AGENTS.md) and [specifications](specs/README.md).
 
 ## Testing
 
-Run `npm test` from the repository root for aggregate validation. See [contributor checks](AGENTS.md#validation) for individual commands.
-
-GitHub Actions installs dependencies with `npm ci` and runs `npm test` on Node.js 26. The [deployment workflow](.knit/deploy.yaml) runs `git pull`, `npm ci` and `npm test` on the NAS after a push. Version tags trigger a Discord notice without a deployment.
+Run `npm test` for aggregate validation.
 
 ## Troubleshooting
 
@@ -53,7 +49,7 @@ See the [troubleshooting guide](docs/troubleshooting.md) for setup, download, im
 
 ## Security
 
-Keep `.env`, downloaded datasets, and generated exports out of Git. A repeated MySQL import drops and recreates the database for that date.
+Keep credentials and exports out of Git. Before you [repeat an import](docs/usage.md#repeat-an-import), save a copy of the database and export.
 
 ## Configuration
 

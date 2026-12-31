@@ -14,6 +14,8 @@ Read the command output first. To see more, run the date-specific command with `
 
 ## FAA dates and downloads
 
+**`fetch failed` or `ENOTFOUND`** — Check that your host can resolve `www.faa.gov` and `nfdc.faa.gov`. Verify HTTPS access to both hosts.
+
 **`No FAA dates` or no output from `npm run get:dates`** — Check network access and the FAA subscription page. fc2s reads dates from FAA release labels. It ignores page-modified timestamps. The FAA page format may have changed if no dates appear.
 
 **`FAA HTTP ...` or `Download HTTP ...`** — The FAA returned an unsuccessful response. Check proxy and firewall rules, network access, and the FAA site. The date page and ZIP host can have separate outages.
@@ -22,9 +24,15 @@ Read the command output first. To see more, run the date-specific command with `
 
 **ZIP extraction or schema errors** — Check temporary disk capacity and retry the date. If the same ZIP fails again, save the error output and date for diagnosis.
 
-When an operation and its cleanup both fail, fc2s reports both errors. Read each error before you retry the operation.
+**The export contains no tables.** Check that the archive contains [matching schema and data files](requirements.md#import-workflow). A nonempty archive alone does not confirm that fc2s imported rows. Before you retry, save copies of the prior database and archive.
+
+**`Unsafe ZIP path`** — Check for absolute paths, backslashes or paths outside the extraction directory. Download the archive directly from the FAA.
 
 ## MySQL
+
+**Invalid settings** — Set `MYSQL_PORT` to an integer from 1 to 65535. For `NASR_PREFIX`, use only letters, digits, underscores or dollar signs.
+
+**The TLS check rejects the host.** Check the [local server requirements](usage.md#verify-mysql-tls). The local restriction applies only to the integration check.
 
 **Connection refused, timeout, or authentication error** — Check `MYSQL_HOST`, `MYSQL_PORT`, credentials, network access, and account permissions. The default port is `3306`.
 
