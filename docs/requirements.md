@@ -12,7 +12,7 @@ SQLite imports run locally through Node.js built-in `node:sqlite`. They do not r
 
 ## Configuration
 
-fc2s reads settings from the process environment and `.env` in the repository root. It accepts `DB_DRIVER=mysql` or `DB_DRIVER=sqlite`. MySQL credentials are required only when `DB_DRIVER=mysql`.
+fc2s reads settings from the process environment and `.env` in the repository root. It accepts `DB_DRIVER=mysql` or `DB_DRIVER=sqlite`. MySQL imports, dumps and TLS checks require MySQL credentials. SQLite imports ignore MySQL credentials.
 
 The [usage guide](usage.md#install-and-configure) lists every environment variable, its default, and its required status. When `MYSQL_TLS_CA_FILE` contains a path, fc2s verifies the trusted CA chain and server host name. Keep the variable unset when the server allows connections without TLS.
 
@@ -23,6 +23,8 @@ fc2s reads FAA release labels, sorts their dates newest first, downloads the sel
 `latest` selects the newest listed date. `current` selects the second newest date, or the only available date. `all` imports each listed date in sequence from oldest to newest. The date command imports the ISO date that the user supplies.
 
 MySQL imports drop and recreate the date-named database. They create tables, load CSV rows, dump each table with `mariadb-dump`, and write a `.sql.tar.gz` archive.
+
+Each import replaces the data for its date. FAA files determine the columns and their order. SQLite cancels the transaction if a row has an incorrect field count.
 
 SQLite imports create text columns and load CSV rows in a transaction. They gzip the resulting database as a `.sqlite.gz` archive. Text columns preserve source values such as leading zeros and decimal strings.
 

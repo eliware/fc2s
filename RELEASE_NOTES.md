@@ -4,12 +4,27 @@
 
 ### Changed
 
-- Update the `glob` override for `@eliware/test` to 15.0.20 to fix GHSA-ph72-6qx5-m2gq.
-- Limit support to Enterprise Linux.
+- Use `@eliware/common` for process events and diagnostic redaction. After a signal, active commands complete cleanup and return a failure status.
+- Document runtime settings and restore instructions.
 - Keep the NAS deployment on push and remove the Dev checks. Send Discord notices for version tags without SSH.
 - Use lowercase project names in the guides and command examples.
 - Specify how fc2s selects FAA releases, protects imports, and recovers archives.
 - Update `adm-zip` to 0.7.2 and `@eliware/test` to 27.0.0. Refresh indirect dependencies.
+
+### Breaking changes
+
+- Limit support to Enterprise Linux. Run the TLS check only on local servers.
+- Reject blank MySQL hosts and users. Validate MySQL settings for dumps when imports use SQLite.
+
+### Migration
+
+- Run commands on Enterprise Linux. Set `MYSQL_HOST` and `MYSQL_USER` before MySQL operations.
+- For the TLS check, use a disposable local server with a matching certificate.
+
+### Security
+
+- Report invalid settings by name without printing their values.
+- Update the `glob` override for `@eliware/test` to 15.0.20 to fix GHSA-ph72-6qx5-m2gq.
 
 ## 20.1.0 — 2026-12-18
 

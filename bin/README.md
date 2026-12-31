@@ -1,6 +1,8 @@
 # Command line tools
 
-- [Basic configuration](basic.mjs)
+Run `node bin/basic.mjs` from the repository root to print a pointer to the README. See the [usage guide](../docs/usage.md) for prerequisites and results.
+
+- [README reminder](basic.mjs)
 - [Database dump](dump_db.mjs)
 - [All datasets](get_all.mjs)
 - [Current dataset](get_current.mjs)

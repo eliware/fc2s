@@ -7,6 +7,7 @@
     "aviation",
     "csv",
     "data-import",
+    "enterprise-linux",
     "faa",
     "mysql",
     "nasr",
@@ -40,6 +41,7 @@
     "node": ">=26"
   },
   "dependencies": {
+    "@eliware/common": "^27.0.0",
     "adm-zip": "^0.7.2",
     "csv-parse": "^7.0.3",
     "dotenv": "^18.0.10",
@@ -99,7 +101,8 @@
     "id": "E-8000",
     "apply": [
       "general",
-      "application"
+      "application",
+      "database"
     ]
   },
   "overrides": {

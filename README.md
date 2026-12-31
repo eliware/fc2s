@@ -29,7 +29,7 @@ fc2s supports only Enterprise Linux. Use Node.js 26 or later and npm 12 or later
 
 ## Setup
 
-Run `npm ci` from the repository root. Copy `.env.example` to `.env`, then set the database driver and any required connection values.
+Run `npm ci` from the repository root. If you do not have a local `.env` file, copy `.env.example` to `.env`. Set the driver and connection values in the local file.
 
 ## Usage
 
@@ -43,7 +43,9 @@ Use native ESM for maintained JavaScript modules. Read [AGENTS.md](AGENTS.md) fo
 
 ## Testing
 
-Run `npm test` from the repository root for aggregate validation.
+Run `npm test` from the repository root for aggregate validation. See [contributor checks](AGENTS.md#validation) for individual commands.
+
+GitHub Actions installs dependencies with `npm ci` and runs `npm test` on Node.js 26. The [deployment workflow](.knit/deploy.yaml) runs `git pull`, `npm ci` and `npm test` on the NAS after a push. Version tags trigger a Discord notice without a deployment.
 
 ## Troubleshooting
 

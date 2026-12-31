@@ -1,3 +1,4 @@
+import run from "../src/bin/run.mjs";
 import { pathToFileURL } from "node:url";
 import dumpDatabase from "../src/bin/dump-db.mjs";
 
@@ -16,5 +17,5 @@ if (
   globalThis.process.argv[1] &&
   import.meta.url === pathToFileURL(globalThis.process.argv[1]).href
 ) {
-  await runDump(globalThis.process.argv[2]);
+  await run(() => runDump(globalThis.process.argv[2]));
 }

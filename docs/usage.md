@@ -8,30 +8,32 @@ Install dependencies and create a local environment file:
 
 ```sh
 npm ci
-cp .env.example .env
+cp -n .env.example .env
 ```
 
 Set `DB_DRIVER=sqlite` to use the local SQLite backend. Set `DB_DRIVER=mysql` to use MySQL.
 
-fc2s reads `.env` from the working directory. This table lists each environment variable, its default, and its required status.
+fc2s reads `.env` from the working directory. Process variables override file values. If a change fails, restore the prior settings and check the process variables before you retry.
 
 When you upgrade from 19.0.0, rename `MYSQL_HOSTNAME` to `MYSQL_HOST` and `MYSQL_USERNAME` to `MYSQL_USER`.
 Rename `MYSQL_SSL_CA` to `MYSQL_TLS_CA_FILE` if you use TLS. Update your deployment settings before you run imports.
 
-| Variable            | Default     | Required status                               | Purpose                                           |
-| ------------------- | ----------- | --------------------------------------------- | ------------------------------------------------- |
-| `DB_DRIVER`         | `mysql`     | Optional. Use `mysql` or `sqlite`.            | Selects the import backend.                       |
-| `MYSQL_HOST`        | None        | Required when `DB_DRIVER=mysql`.              | MySQL-compatible server host name.                |
-| `MYSQL_USER`        | None        | Required when `DB_DRIVER=mysql`.              | MySQL account name.                               |
-| `MYSQL_PASSWORD`    | None        | Required when `DB_DRIVER=mysql`.              | MySQL account password.                           |
-| `MYSQL_PORT`        | `3306`      | Optional when `DB_DRIVER=mysql`.              | MySQL TCP port, from 1 through 65535.             |
-| `MYSQL_TLS_CA_FILE` | Unset       | Optional. Required when the server needs TLS. | Path to a trusted PEM CA bundle.                  |
-| `NASR_PREFIX`       | `NASR_`     | Optional.                                     | Prefix for MySQL database names and export names. |
-| `EXPORT_DIR`        | `./exports` | Optional.                                     | Directory for archives and temporary staging.     |
+| Variable            | Default     | Required status                               | Purpose                                                             |
+| ------------------- | ----------- | --------------------------------------------- | ------------------------------------------------------------------- |
+| `DB_DRIVER`         | `mysql`     | Optional. Use `mysql` or `sqlite`.            | Selects the import backend.                                         |
+| `MYSQL_HOST`        | None        | Required for MySQL operations.                | MySQL-compatible server host name.                                  |
+| `MYSQL_USER`        | None        | Required for MySQL operations.                | MySQL account name.                                                 |
+| `MYSQL_PASSWORD`    | None        | Required for MySQL operations.                | MySQL account password.                                             |
+| `MYSQL_PORT`        | `3306`      | Optional for MySQL operations.                | MySQL TCP port, from 1 through 65535.                               |
+| `MYSQL_TLS_CA_FILE` | Unset       | Optional. Required when the server needs TLS. | Path to a trusted PEM CA bundle.                                    |
+| `NASR_PREFIX`       | `NASR_`     | Optional.                                     | Prefix for MySQL database names and export names.                   |
+| `EXPORT_DIR`        | `./exports` | Optional.                                     | Directory for archives and temporary staging.                       |
+| `FC2S_VERBOSE`      | Unset       | Optional.                                     | Set `1` in the process environment for diagnostic output.           |
+| `DEBUG`             | Unset       | Optional.                                     | Set `fc2s` or `*` in the process environment for diagnostic output. |
 
-Use `MYSQL_HOST`, `MYSQL_USER`, and `MYSQL_PASSWORD` only for MySQL imports. SQLite uses Node.js built-in `node:sqlite` and does not require a MySQL server or credentials. Relative `EXPORT_DIR` paths start from the repository root when you run the commands there.
+MySQL imports, dumps and TLS checks require MySQL credentials. If the account has no password, set `MYSQL_PASSWORD=`. SQLite uses Node.js built-in `node:sqlite` and does not require a MySQL server or credentials. Relative `EXPORT_DIR` paths start from the repository root when you run the commands there.
 
-Set a prefix that begins with a letter or underscore and uses only letters, digits, or underscores. fc2s adds the release date to the prefix. Keep `.env` local because it can contain credentials.
+Use only letters, digits, underscores or dollar signs in the prefix. fc2s adds the release date to the prefix. Keep `.env` local because it can contain credentials.
 
 For example, use this minimal file for SQLite:
 
@@ -58,7 +60,7 @@ When `MYSQL_TLS_CA_FILE` has a path, fc2s enables TLS and verifies the CA chain 
 
 ## Select a dataset
 
-Run `get:dates` to list the dates on the FAA NASR subscription page. The command sorts dates newest first. It labels the newest date as preview and the second newest as current.
+Run `npm run get:dates` to list the dates on the FAA NASR subscription page. The command sorts dates newest first. It labels the newest date as preview and the second newest as current.
 
 ```sh
 npm run get:dates
@@ -82,6 +84,8 @@ node bin/get_sqlite_current.mjs
 The import commands use `DB_DRIVER` and the other values in `.env`, except `get_sqlite_current.mjs`, which always selects SQLite. The date-specific command accepts `--verbose` to print progress and error details. All completed import commands print the output archive path.
 
 fc2s reads FAA release labels and ignores page-modified timestamps. The date command checks the `YYYY-MM-DD` format and calendar date before it builds the FAA ZIP URL. It does not check if the date appears in the release list. The command fails if the FAA archive is unavailable. If no dates appear, check the network connection and the FAA subscription page.
+
+Each command exits after its work ends. If a command fails, inspect the error on standard error. If you use `Ctrl+C`, wait for the active command to complete before you retry. The command completes cleanup and exits with status 1.
 
 ## Read the output
 
@@ -112,7 +116,7 @@ The command reads MySQL connection values from `.env`. It writes `EXPORT_DIR/DAT
 
 ## Verify MySQL TLS
 
-Set `MYSQL_TLS_CA_FILE` to the server's trusted CA bundle before you run this check. Use a MySQL account that can create and drop databases.
+Use a disposable local MySQL server. Set `MYSQL_HOST` to a certificate name that resolves only to loopback addresses and includes 127.0.0.1. Set `MYSQL_TLS_CA_FILE` to the trusted CA bundle. Use a MySQL account that can create and drop databases.
 
 Run the TLS integration check only when the server certificate matches `MYSQL_HOST`:
 

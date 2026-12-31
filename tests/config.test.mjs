@@ -1,4 +1,6 @@
-import config from "../src/config.mjs";
+import { jest } from "@jest/globals";
+jest.unstable_mockModule("dotenv", () => ({ default: { config: () => ({ parsed: {} }) } }));
+const { default: config } = await import("../src/config.mjs");
 
 test("config accepts overrides", () => {
   expect(config({ driver: "mysql", host: "h", user: "u", password: "p", port: 3307 }).port).toBe(

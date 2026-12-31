@@ -1,7 +1,5 @@
+import run from "../src/bin/run.mjs";
 import runProcess from "../src/process/current.mjs";
-try {
+await run(async () => {
   console.log((await runProcess("all")).join("\n"));
-} catch (e) {
-  console.error(e.message);
-  globalThis.process.exitCode = 1;
-}
+});

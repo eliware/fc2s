@@ -37,7 +37,10 @@ test("dumpDatabase enumerates, dumps, archives, and cleans up", async () => {
   const resolvedExportDir = path.resolve(exportDir);
   const config = { exportDir };
   const result = await dumpDatabase("NASR", {
-    config: () => config,
+    config: (options) => {
+      expect(options).toEqual({ driver: "mysql" });
+      return config;
+    },
     mkdir: async (...args) => calls.push(["mkdir", ...args]),
     rm: async (...args) => calls.push(["rm", ...args]),
     listTables: async (receivedConfig, database) => {

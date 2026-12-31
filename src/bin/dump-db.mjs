@@ -22,7 +22,7 @@ export default async function dumpDatabase(dbName, deps = {}) {
     throw new Error("Usage: node bin/dump_db.mjs <db_name>");
   }
   const d = { ...defaultDependencies, ...deps };
-  const c = d.config();
+  const c = d.config({ driver: "mysql" });
   const dumpDir = path.resolve(c.exportDir, dbName);
   const archive = path.resolve(c.exportDir, `${dbName}.sql.tar.gz`);
   let operationError;

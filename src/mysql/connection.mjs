@@ -5,6 +5,14 @@ export default function db(config, deps = {}) {
   const client = deps.mysql ?? mysql;
   const streamFactory = deps.createReadStream ?? createReadStream;
   const readFile = deps.readFileSync ?? readFileSync;
+  let ca;
+  if (config.sslCa) {
+    try {
+      ca = readFile(config.sslCa);
+    } catch {
+      throw new Error("Cannot read MYSQL_TLS_CA_FILE.");
+    }
+  }
   return client.createConnection({
     host: config.host,
     port: config.port,
@@ -13,7 +21,7 @@ export default function db(config, deps = {}) {
     ...(config.sslCa
       ? {
           ssl: {
-            ca: readFile(config.sslCa),
+            ca,
             rejectUnauthorized: true,
             verifyIdentity: true,
           },

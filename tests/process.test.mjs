@@ -26,7 +26,14 @@ const cfg = (exportDir) => ({
 test("processDate orchestrates and cleans successful work", async () => {
   const root = makeDirectory("fc2s-process-");
   const removed = [];
-  const connection = { query: async () => {}, end: async () => {} };
+  const rows = [];
+  const connection = {
+    query: async (sql) => {
+      if (sql.startsWith("DROP DATABASE IF EXISTS `P_2025_01_02`")) rows.length = 0;
+      if (sql === "CREATE") rows.push("record");
+    },
+    end: async () => {},
+  };
   const dependencies = {
     config: () => cfg(root),
     tempDir: async () => "/tmp/work",
@@ -44,6 +51,9 @@ test("processDate orchestrates and cleans successful work", async () => {
     path.join(root, "P_2025_01_02.sql.tar.gz"),
   );
   expect(removed).toHaveLength(3);
+  expect(rows).toEqual(["record"]);
+  await processDate("2025-01-02", {}, dependencies);
+  expect(rows).toEqual(["record"]);
   removeTree(root);
 });
 
@@ -87,6 +97,8 @@ test("processDate selects SQLite import, archives it, and removes staging", asyn
   expect(path.dirname(path.dirname(compressed[0].output))).toBe(exportDir);
   expect(getFile(archive, "utf8")).toBe("SQLite database");
   expect(fileExists(path.join(exportDir, "P_2025_01_02"))).toBe(false);
+  await processDate("2025-01-02", {}, dependencies);
+  expect(getFile(archive, "utf8")).toBe("SQLite database");
   removeTree(root);
 });
 

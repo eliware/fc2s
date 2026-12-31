@@ -1,3 +1,4 @@
+import run from "../src/bin/run.mjs";
 import processDate from "../src/process.mjs";
 
 const verbose = globalThis.process.argv.includes("--verbose");
@@ -7,10 +8,7 @@ if (!date) {
   console.error("Usage: node bin/get_date.mjs YYYY-MM-DD [--verbose]");
   globalThis.process.exitCode = 1;
 } else {
-  try {
+  await run(async () => {
     console.log(await processDate(date));
-  } catch (e) {
-    console.error(e.stack || e.message);
-    globalThis.process.exitCode = 1;
-  }
+  });
 }

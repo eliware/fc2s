@@ -48,3 +48,7 @@ test("db rejects with default mysql client when connection fails", async () => {
     db({ host: "127.0.0.1", port: 1, user: "invalid", password: "invalid" }),
   ).rejects.toBeDefined();
 });
+
+test("reports the CA setting without disclosing its path", () => {
+  expect(() => db({ sslCa: "/private/missing" })).toThrow(/^Cannot read MYSQL_TLS_CA_FILE\.$/);
+});
