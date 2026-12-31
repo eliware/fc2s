@@ -2,36 +2,40 @@
 
 ## 27.0.0 — 2026-12-31
 
-### Changed
-
-- Use `@eliware/common` for process events and diagnostic redaction. After a signal, active commands complete cleanup and return a failure status.
-- Document runtime settings and restore instructions.
-- Keep the NAS deployment on push and remove the Dev checks. Send Discord notices for version tags without SSH.
-- Use lowercase project names in the guides and command examples.
-- Specify how fc2s selects FAA releases, protects imports, and recovers archives.
-- Update `adm-zip` to 0.7.2 and `@eliware/test` to 27.0.0. Refresh indirect dependencies.
-
-### Fixed
-
-- Preserve existing directories during standalone MySQL dumps. Reject absolute ZIP paths and names with backslashes.
-- Ignore invalid FAA release dates and preserve calendar dates across time zones.
-- Group separated rows for each table in source order. Skip schema rows without a table name.
-- Read quoted schema headers when a UTF-8 byte order mark precedes the first field.
-
 ### Breaking changes
 
-- Limit support to Enterprise Linux. Run the TLS check only on local servers.
-- Reject blank MySQL hosts and users. Validate MySQL settings for dumps when imports use SQLite.
+- fc2s supports only Enterprise Linux.
+- The MySQL TLS check requires a disposable local server. This limit applies only to the check.
+- MySQL operations reject blank host and user names. Standalone dumps validate MySQL settings when SQLite handles imports.
 
 ### Migration
 
-- Run commands on Enterprise Linux. Set `MYSQL_HOST` and `MYSQL_USER` before MySQL operations.
-- For the TLS check, use a disposable local server with a matching certificate.
+- Run fc2s on Enterprise Linux with Node.js 26 or newer and npm 12 or newer.
+- Set `MYSQL_HOST` and `MYSQL_USER` before MySQL operations. If the account has no password, set `MYSQL_PASSWORD=`.
+- For the TLS check, follow the [local certificate requirements](docs/usage.md#verify-mysql-tls).
+- Before a repeat import, save the matching database and archive. Repeat imports intentionally replace both.
+
+### Fixed
+
+- Ignore invalid FAA dates before release selection. Preserve the FAA calendar date across time zones.
+- Read quoted schema headers after a UTF-8 byte order mark. Skip rows without a table name.
+- Group separated rows for each table in source order to preserve column order.
+- Use a unique temporary directory for standalone MySQL dumps. Preserve existing directories that share the database name.
+- Close unexpected TLS connections and remove temporary files after failures.
+
+### Changed
+
+- Use `@eliware/common` 27.0.0 for process events and diagnostic redaction. After a signal, active commands can complete cleanup before exit.
+- Keep the NAS deployment on push. Remove the Dev checks. Send Discord notices for version tags without SSH.
+- Update `adm-zip` to 0.7.2 and `@eliware/test` to 27.0.0. Refresh indirect dependencies and apply the database profile.
+- Use lowercase project names. Expand the guides for SQLite exports, configuration, repeat imports and recovery.
+- Update the import specifications and tests for release selection, archive replacement and database cleanup.
 
 ### Security
 
-- Report invalid settings by name without printing their values.
-- Update the `glob` override for `@eliware/test` to 15.0.20 to fix GHSA-ph72-6qx5-m2gq.
+- Reject absolute ZIP paths and entry names with backslashes.
+- Report invalid settings by name without printing their values. Use empty credentials in `.env.example`.
+- Update the `glob` override to 15.0.20 to address GHSA-ph72-6qx5-m2gq.
 
 ## 20.1.0 — 2026-12-18
 
