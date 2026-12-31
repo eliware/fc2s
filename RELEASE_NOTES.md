@@ -15,7 +15,7 @@
 
 - Preserve existing directories during standalone MySQL dumps. Reject absolute ZIP paths and names with backslashes.
 - Ignore invalid FAA release dates and preserve calendar dates across time zones.
-- Skip schema rows without a table name.
+- Group separated rows for each table in source order. Skip schema rows without a table name.
 - Read quoted schema headers when a UTF-8 byte order mark precedes the first field.
 
 ### Breaking changes

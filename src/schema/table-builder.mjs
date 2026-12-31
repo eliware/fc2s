@@ -5,31 +5,24 @@ import buildTable from "./sql-builder.mjs";
 
 export default function buildTables(dir, { file, rows }, dataFiles) {
   const result = [];
-  let table;
-  let columns = [];
-  const flush = () => {
-    if (!table || !columns.length) return;
-    const filename = csvForTable(table, dataFiles);
-    if (!filename) {
-      log("skipping schema table without CSV", { table });
-      return;
-    }
-    const csv = path.join(dir, filename);
-    result.push(buildTable(table, csv, columns));
-    log("schema table", { table, columns: columns.length, csv });
-  };
-
+  const groups = new Map();
   for (const item of rows) {
     const row = item.record;
     log("schema row", { file, line: item.info.lines, fields: row.length, first: row[0] });
     if (!row[0] || row[0] === "CSV File") continue;
-    if (row[0] !== table) {
-      flush();
-      table = row[0];
-      columns = [];
-    }
-    columns.push(row);
+    if (!groups.has(row[0])) groups.set(row[0], []);
+    groups.get(row[0]).push(row);
   }
-  flush();
+
+  for (const [table, columns] of groups) {
+    const filename = csvForTable(table, dataFiles);
+    if (!filename) {
+      log("skipping schema table without CSV", { table });
+      continue;
+    }
+    const csv = path.join(dir, filename);
+    result.push(buildTable(table, csv, columns));
+    log("schema table", { table, columns: columns.length, csv });
+  }
   return result;
 }
