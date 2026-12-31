@@ -18,6 +18,7 @@ export default async function readSchemaFiles(dir) {
     log("parsing schema", { file, bytes: raw.length });
     try {
       const rows = parse(raw.toString().replace(/\r\n?/g, "\n"), {
+        bom: true,
         skip_empty_lines: true,
         info: true,
       });

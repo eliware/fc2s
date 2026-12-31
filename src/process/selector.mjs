@@ -1,3 +1,4 @@
+import validDate from "../valid-date.mjs";
 import { dateDependencies } from "./date-dependencies.mjs";
 
 export default function createProcess(processDate, defaults) {
@@ -7,7 +8,7 @@ export default function createProcess(processDate, defaults) {
     }
     const d = { ...dateDependencies, ...defaults, ...dependencies };
     const processDateImpl = d.processDate ?? ((date) => processDate(date, overrides, d));
-    const dates = await d.availableDates();
+    const dates = (await d.availableDates()).filter(validDate);
     if (!dates.length) throw new Error("No FAA dates");
     if (mode === "all") {
       const results = [];

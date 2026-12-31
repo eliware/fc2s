@@ -22,3 +22,26 @@ test("availableDates rejects HTTP errors", async () => {
   await expect(availableDates("x")).rejects.toThrow("FAA HTTP 500");
   globalThis.fetch = old;
 });
+
+test("keeps calendar dates and discards invalid FAA labels", async () => {
+  const old = globalThis.fetch;
+  try {
+    globalThis.fetch = async () => ({
+      ok: true,
+      text: async () =>
+        [
+          "February 30, 2025",
+          "February 29, 2024",
+          "March 00, 2025",
+          "October 29, 2026",
+          "Marching 2, 2026",
+          "May 1, 20260",
+        ]
+          .map((label) => "Subscription effective " + label)
+          .join("\n"),
+    });
+    await expect(availableDates()).resolves.toEqual(["2026-10-29", "2024-02-29"]);
+  } finally {
+    globalThis.fetch = old;
+  }
+});

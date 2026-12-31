@@ -60,3 +60,21 @@ test("process selector defaults to processing dates with provided overrides", as
     { date: "2025-01-02", overrides: { driver: "sqlite" }, dependencies: defaults },
   ]);
 });
+
+test("filters invalid releases before selecting or importing dates", async () => {
+  const calls = [];
+  const dates = ["2025-02-30", null];
+  const run = createProcess(
+    async (date) => {
+      calls.push(date);
+      return date;
+    },
+    { availableDates: async () => dates },
+  );
+  await expect(run("all")).rejects.toThrow("No FAA dates");
+  expect(calls).toEqual([]);
+  dates.push("2025-02-28", "2025-01-01");
+  await expect(run("latest")).resolves.toEqual(["2025-02-28"]);
+  await expect(run("current")).resolves.toEqual(["2025-01-01"]);
+  await expect(run("all")).resolves.toEqual(["2025-01-01", "2025-02-28"]);
+});

@@ -11,6 +11,11 @@
 - Specify how fc2s selects FAA releases, protects imports, and recovers archives.
 - Update `adm-zip` to 0.7.2 and `@eliware/test` to 27.0.0. Refresh indirect dependencies.
 
+### Fixed
+
+- Ignore invalid FAA release dates and preserve calendar dates across time zones.
+- Read quoted schema headers when a UTF-8 byte order mark precedes the first field.
+
 ### Breaking changes
 
 - Limit support to Enterprise Linux. Run the TLS check only on local servers.

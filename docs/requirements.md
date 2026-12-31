@@ -18,7 +18,7 @@ The [usage guide](usage.md#install-and-configure) lists every environment variab
 
 ## Import workflow
 
-fc2s reads FAA release labels, sorts their dates newest first, downloads the selected ZIP file, and extracts its CSV files. It uses the FAA data-structure CSV files to create database tables and load rows.
+fc2s ignores invalid FAA dates and preserves calendar dates across time zones. It reads FAA release labels, sorts their dates newest first, downloads the selected ZIP file, and extracts its CSV files. It uses the FAA data-structure CSV files to create database tables and load rows.
 
 `latest` selects the newest listed date. `current` selects the second newest date, or the only available date. `all` imports each listed date in sequence from oldest to newest. The date command imports the ISO date that the user supplies.
 
