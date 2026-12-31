@@ -104,7 +104,7 @@
   },
   "overrides": {
     "@eliware/test": {
-      "glob": "14.0.9",
+      "glob": "15.0.5",
       "minimatch": "^11.0.13"
     }
   }
