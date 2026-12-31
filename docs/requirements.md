@@ -24,7 +24,7 @@ fc2s ignores invalid FAA dates and preserves calendar dates across time zones. I
 
 MySQL imports drop and recreate the date-named database. They create tables, load CSV rows, dump each table with `mariadb-dump`, and write a `.sql.tar.gz` archive.
 
-Each import replaces the data for its date. FAA files determine the columns and their order. SQLite cancels the transaction if a row has an incorrect field count.
+A repeat import intentionally replaces the database and export for the same driver, prefix and date. FAA files determine the columns and their order. SQLite cancels the transaction if a row has an incorrect field count.
 
 SQLite imports create text columns and load CSV rows in a transaction. They gzip the resulting database as a `.sqlite.gz` archive. Text columns preserve source values such as leading zeros and decimal strings.
 

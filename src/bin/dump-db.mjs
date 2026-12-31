@@ -1,5 +1,6 @@
 import path from "node:path";
-import { mkdir, rm, stat } from "node:fs/promises";
+import withCleanup from "../with-cleanup.mjs";
+import { mkdir, mkdtemp, rm, stat } from "node:fs/promises";
 import config from "../config.mjs";
 import listTables from "../mysql/table/list.mjs";
 import dumpTable from "../mysql/table/dumper.mjs";
@@ -9,6 +10,7 @@ import tarGz from "../archive/tar.mjs";
 const defaultDependencies = {
   config,
   mkdir,
+  mkdtemp,
   rm,
   stat,
   listTables,
@@ -23,39 +25,25 @@ export default async function dumpDatabase(dbName, deps = {}) {
   }
   const d = { ...defaultDependencies, ...deps };
   const c = d.config({ driver: "mysql" });
-  const dumpDir = path.resolve(c.exportDir, dbName);
-  const archive = path.resolve(c.exportDir, `${dbName}.sql.tar.gz`);
-  let operationError;
-  let result;
-  try {
-    await d.mkdir(c.exportDir, { recursive: true });
-    await d.rm(dumpDir, { recursive: true, force: true });
-    await d.mkdir(dumpDir, { recursive: true });
+  const archive = path.resolve(c.exportDir, dbName + ".sql.tar.gz");
+  await d.mkdir(c.exportDir, { recursive: true });
+  const work = await d.mkdtemp(path.resolve(c.exportDir, ".fc2s-dump-"));
+  return withCleanup(
+    async () => {
+      const dumpDir = path.join(work, dbName);
+      await d.mkdir(dumpDir);
+      const tables = await d.listTables(c, dbName);
+      for (const table of tables) {
+        if (!/^[A-Za-z0-9_$]+$/.test(table)) throw new Error(`Unsafe table name: ${table}`);
+        await d.dumpTable(c, dbName, table, path.join(dumpDir, `${table}.sql`));
+      }
 
-    const tables = await d.listTables(c, dbName);
-    for (const table of tables) {
-      if (!/^[A-Za-z0-9_$]+$/.test(table)) throw new Error(`Unsafe table name: ${table}`);
-      await d.dumpTable(c, dbName, table, path.join(dumpDir, `${table}.sql`));
-    }
-
-    await d.atomicArchive(archive, (temporary) => d.tarGz(temporary, dumpDir), {
-      stat: d.stat,
-    });
-    result = archive;
-  } catch (error) {
-    operationError = error;
-  }
-
-  try {
-    await d.rm(dumpDir, { recursive: true, force: true });
-  } catch (cleanupError) {
-    if (operationError) {
-      throw new AggregateError([operationError, cleanupError], "Dump and cleanup failed", {
-        cause: operationError,
+      await d.atomicArchive(archive, (temporary) => d.tarGz(temporary, dumpDir), {
+        stat: d.stat,
       });
-    }
-    throw cleanupError;
-  }
-  if (operationError) throw operationError;
-  return result;
+      return archive;
+    },
+    () => d.rm(work, { recursive: true, force: true }),
+    "Dump and cleanup failed",
+  );
 }

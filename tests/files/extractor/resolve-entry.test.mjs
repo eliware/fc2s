@@ -8,6 +8,9 @@ test("resolveEntry returns paths inside the extraction root", () => {
   expect(resolveEntry("/workspace/out", ".")).toBe(path.resolve("/workspace/out"));
 });
 
-test.each(["../escape.txt", "/outside.txt"])("resolveEntry rejects %s", (entry) => {
-  expect(() => resolveEntry("/workspace/out", entry)).toThrow("Unsafe ZIP path");
-});
+test.each(["../escape.txt", "/outside.txt", "..\\escape.txt", "/workspace/out/file.txt"])(
+  "resolveEntry rejects %s",
+  (entry) => {
+    expect(() => resolveEntry("/workspace/out", entry)).toThrow("Unsafe ZIP path");
+  },
+);

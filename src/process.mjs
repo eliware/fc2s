@@ -33,8 +33,8 @@ export default async function processDate(date, overrides = {}, dependencies = {
   });
   const dbName = `${c.prefix}${date}`.replaceAll("-", "_");
   identifier(dbName);
-  const work = await tempDir();
   const dumpDir = path.join(c.exportDir, dbName);
+  const work = await tempDir();
   let archived = false;
   let result;
   let operationError;

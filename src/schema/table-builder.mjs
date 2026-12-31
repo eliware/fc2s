@@ -22,7 +22,7 @@ export default function buildTables(dir, { file, rows }, dataFiles) {
   for (const item of rows) {
     const row = item.record;
     log("schema row", { file, line: item.info.lines, fields: row.length, first: row[0] });
-    if (row.every((value) => value === "") || row[0] === "CSV File") continue;
+    if (!row[0] || row[0] === "CSV File") continue;
     if (row[0] !== table) {
       flush();
       table = row[0];

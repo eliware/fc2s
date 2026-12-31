@@ -10,11 +10,14 @@ test("buildTables groups fields and selects matching CSV files", () => {
     rows: [
       { record: ["CSV File"], info: { lines: 1 } },
       { record: ["APT", "ID", "5", "VARCHAR", "Yes"], info: { lines: 2 } },
+      { record: ["", "ORPHAN"], info: { lines: 3 } },
+      { record: ["APT", "NAME", "8", "VARCHAR", "Yes"], info: { lines: 4 } },
       { record: ["MISSING", "NAME", "", "TEXT", "Yes"], info: { lines: 3 } },
     ],
   };
 
   const result = buildTables("/data", parsed, ["APT.csv"]);
   expect(result).toHaveLength(1);
+  expect(result[0].columns).toHaveLength(2);
   expect(result[0]).toMatchObject({ table: "APT", csv: path.join("/data", "APT.csv") });
 });

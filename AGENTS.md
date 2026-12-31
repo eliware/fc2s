@@ -20,6 +20,8 @@ fc2s supports only Enterprise Linux. Use Node.js 26 or newer and native ESM. Run
 
 Run `npm test` for aggregate validation. Run `npm run lint` for lint checks. Run `npm run audit` for dependency checks. Run `npm run format` to format files. Run `npm run format:check` to check formatting.
 
+For focused test commands, see [Application](#application).
+
 ## Security
 
 Keep credentials, downloaded datasets, and generated exports out of Git. Store MySQL credentials in the local `.env` file.

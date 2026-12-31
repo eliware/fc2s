@@ -64,7 +64,8 @@ directives:
       - Use a temporary client file with mode 0600 for the password. Remove it after each dump.
       - Check both process exit and file output before archiving the SQL files with tar.
       - For bin/dump_db.mjs, validate the supplied name and export the existing MySQL database.
-      - Remove the standalone dump staging directory before and after the operation.
+      - Create a unique temporary directory for each standalone dump.
+      - Remove only that temporary directory after success or failure.
     donts:
       - Do not drop the source database during a standalone dump.
       - Do not remove the imported MySQL database after export.
@@ -86,6 +87,10 @@ directives:
   - id: E-8000.5
     dos:
       - Write NAME.sql.tar.gz for MySQL and NAME.sqlite.gz for SQLite under EXPORT_DIR.
+      # Repeat imports intentionally replace the database and export for the same prefix and date.
+      - For repeat MySQL imports, recreate the matching database before loading rows.
+      - For repeat SQLite imports, recreate the database in staging.
+      - When compression succeeds, overwrite the matching export for the selected driver.
       - Use a temporary directory beside the target archive.
       - Replace the target by atomic rename only after compression produces a nonempty file.
       - Remove temporary archive files and downloads on success and failure.

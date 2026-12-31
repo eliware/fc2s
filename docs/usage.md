@@ -112,7 +112,7 @@ Run the dump command with a MySQL database name that uses letters, digits, under
 node bin/dump_db.mjs DATABASE_NAME
 ```
 
-The command reads MySQL connection values from `.env`. It writes `EXPORT_DIR/DATABASE_NAME.sql.tar.gz` with one SQL file for each table. If you keep files in `EXPORT_DIR/DATABASE_NAME`, move them first. The command deletes that staging directory before it starts and removes it again after it finishes. It does not drop or create the source database.
+The command reads MySQL connection values from `.env`. It writes `EXPORT_DIR/DATABASE_NAME.sql.tar.gz` with one SQL file for each table. The command creates a unique temporary directory under `EXPORT_DIR` and removes it on success or failure. It preserves existing directories with the database name. It does not drop or create the source database.
 
 ## Verify MySQL TLS
 

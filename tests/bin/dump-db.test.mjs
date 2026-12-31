@@ -1,4 +1,5 @@
 import {
+  fileExists,
   fileInfo,
   getFile,
   makeDirectory,
@@ -36,10 +37,18 @@ test("dumpDatabase enumerates, dumps, archives, and cleans up", async () => {
   const exportDir = makeDirectory("dump-db-exports");
   const resolvedExportDir = path.resolve(exportDir);
   const config = { exportDir };
+  const original = path.join(resolvedExportDir, "NASR", "keep.txt");
+  putFile(original, "keep");
+  const work = path.join(resolvedExportDir, ".fc2s-dump-test");
+  const staging = path.join(work, "NASR");
   const result = await dumpDatabase("NASR", {
     config: (options) => {
       expect(options).toEqual({ driver: "mysql" });
       return config;
+    },
+    mkdtemp: async (prefix) => {
+      expect(prefix).toBe(path.join(resolvedExportDir, ".fc2s-dump-"));
+      return work;
     },
     mkdir: async (...args) => calls.push(["mkdir", ...args]),
     rm: async (...args) => calls.push(["rm", ...args]),
@@ -55,23 +64,21 @@ test("dumpDatabase enumerates, dumps, archives, and cleans up", async () => {
     stat: async (file) => ({ size: file.endsWith("NASR.sql.tar.gz") ? 10 : 0 }),
   });
   expect(result).toBe(path.join(resolvedExportDir, "NASR.sql.tar.gz"));
-  expect(calls.slice(0, 6)).toEqual([
+  expect(calls).toEqual([
     ["mkdir", exportDir, { recursive: true }],
-    ["rm", path.join(resolvedExportDir, "NASR"), { recursive: true, force: true }],
-    ["mkdir", path.join(resolvedExportDir, "NASR"), { recursive: true }],
+    ["mkdir", staging],
     ["listTables", config, "NASR"],
-    ["dumpTable", config, "NASR", "APT", path.join(resolvedExportDir, "NASR", "APT.sql")],
-    ["dumpTable", config, "NASR", "NAV", path.join(resolvedExportDir, "NASR", "NAV.sql")],
+    ...["APT", "NAV"].map((name) => [
+      "dumpTable",
+      config,
+      "NASR",
+      name,
+      path.join(staging, name + ".sql"),
+    ]),
+    ["tarGz", expect.stringContaining("NASR.sql.tar.gz"), staging],
+    ["rm", work, { recursive: true, force: true }],
   ]);
-  expect(calls[6][0]).toBe("tarGz");
-  expect(path.basename(calls[6][1])).toBe("NASR.sql.tar.gz");
-  expect(path.dirname(path.dirname(calls[6][1]))).toBe(resolvedExportDir);
-  expect(calls[6][2]).toBe(path.join(resolvedExportDir, "NASR"));
-  expect(calls[7]).toEqual([
-    "rm",
-    path.join(resolvedExportDir, "NASR"),
-    { recursive: true, force: true },
-  ]);
+  expect(getFile(original, "utf8")).toBe("keep");
   expect(getFile(result, "utf8")).toBe("archive contents");
   removeTree(exportDir);
 });
@@ -81,24 +88,22 @@ test("dumpDatabase rejects unsafe table names and removes the staging directory"
   await expect(
     dumpDatabase("NASR", {
       config: () => ({ exportDir: path.resolve("/workspace/exports") }),
+      mkdtemp: async () => "/workspace/unique",
       mkdir: async () => {},
       rm: async (target) => removed.push(target),
       listTables: async () => ["bad-name"],
     }),
   ).rejects.toThrow("Unsafe table name: bad-name");
-  expect(removed).toEqual([
-    path.resolve("/workspace/exports/NASR"),
-    path.resolve("/workspace/exports/NASR"),
-  ]);
+  expect(removed).toEqual(["/workspace/unique"]);
 });
 
 test("dumpDatabase rejects empty archives and removes staging", async () => {
   const removed = [];
   const exportDir = makeDirectory("dump-db-empty");
-  const resolvedExportDir = path.resolve(exportDir);
   await expect(
     dumpDatabase("NASR", {
       config: () => ({ exportDir }),
+      mkdtemp: async () => "/workspace/unique",
       mkdir: async () => {},
       rm: async (target) => removed.push(target),
       listTables: async () => [],
@@ -106,10 +111,7 @@ test("dumpDatabase rejects empty archives and removes staging", async () => {
       stat: async () => ({ size: 0 }),
     }),
   ).rejects.toThrow("Empty archive");
-  expect(removed).toEqual([
-    path.join(resolvedExportDir, "NASR"),
-    path.join(resolvedExportDir, "NASR"),
-  ]);
+  expect(removed).toEqual(["/workspace/unique"]);
   removeTree(exportDir);
 });
 
@@ -120,6 +122,7 @@ test("dumpDatabase preserves an existing archive when tar fails", async () => {
   await expect(
     dumpDatabase("NASR", {
       config: () => ({ exportDir }),
+      mkdtemp: async () => "/workspace/unique",
       mkdir: async () => {},
       rm: async () => {},
       listTables: async () => [],
@@ -136,15 +139,14 @@ test("dumpDatabase preserves an existing archive when tar fails", async () => {
 
 test("dumpDatabase preserves the dump error when staging cleanup fails", async () => {
   const dumpError = new Error("table dump failed");
-  let removeCalls = 0;
   let failure;
   try {
     await dumpDatabase("NASR", {
       config: () => ({ exportDir: "/workspace/exports" }),
+      mkdtemp: async () => "/workspace/unique",
       mkdir: async () => {},
       rm: async () => {
-        removeCalls += 1;
-        if (removeCalls > 1) throw new Error("staging cleanup failed");
+        throw new Error("staging cleanup failed");
       },
       listTables: async () => ["APT"],
       dumpTable: async () => {
@@ -161,17 +163,36 @@ test("dumpDatabase preserves the dump error when staging cleanup fails", async (
 });
 
 test("dumpDatabase reports staging cleanup failure after a successful dump", async () => {
-  let removeCalls = 0;
   await expect(
     dumpDatabase("NASR", {
       config: () => ({ exportDir: "/workspace/exports" }),
+      mkdtemp: async () => "/workspace/unique",
       mkdir: async () => {},
       rm: async () => {
-        removeCalls += 1;
-        if (removeCalls > 1) throw new Error("staging cleanup failed");
+        throw new Error("staging cleanup failed");
       },
       listTables: async () => [],
       atomicArchive: async () => {},
     }),
   ).rejects.toThrow("staging cleanup failed");
+});
+
+test("preserves a same-name directory when staging fails", async () => {
+  const exportDir = makeDirectory("dump-isolated");
+  const original = path.join(exportDir, "NASR", "keep.txt");
+  putFile(original, "keep");
+  let stage;
+  await expect(
+    dumpDatabase("NASR", {
+      config: () => ({ exportDir }),
+      listTables: async () => ["APT"],
+      dumpTable: async (c, db, table, file) => {
+        stage = path.dirname(file);
+        throw new Error("failed");
+      },
+    }),
+  ).rejects.toThrow("failed");
+  expect(fileExists(stage)).toBe(false);
+  expect(getFile(original, "utf8")).toBe("keep");
+  removeTree(exportDir);
 });
