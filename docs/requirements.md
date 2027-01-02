@@ -39,3 +39,7 @@ Completed imports remove temporary downloads, extracted files, and staging direc
 A failed import can stop with an incomplete MySQL database or staging directory. Inspect these items before retrying. A retry drops and recreates the matching MySQL database and replaces the matching SQLite staging directory.
 
 The [usage guide](usage.md) documents command results, archive names, and database safety. The [troubleshooting guide](troubleshooting.md) lists recovery steps for common failures.
+
+## Local checks
+
+Use the shared SQL profile only to verify connectivity. Run date-specific imports in an isolated database.
